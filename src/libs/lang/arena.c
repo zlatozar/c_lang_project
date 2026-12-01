@@ -1,5 +1,6 @@
 #include "lang/arena.h"
 
+#include <stdint.h>      /* PTRDIFF_MAX  */
 #include <stdlib.h>      /* malloc, free */
 #include <string.h>      /* memset       */
 #include "lang/assert.h"
@@ -59,7 +60,8 @@ void*
 Arena_alloc(Arena_T arena, size_t nbytes, const char* file, int line)
 {
   Require(arena);
-  Require(nbytes > 0);
+  /* A negative size converted to `size_t` is greater than PTRDIFF_MAX. */
+  Require(nbytes > 0 && nbytes <= PTRDIFF_MAX);
 
   nbytes = ((nbytes + sizeof (union align) - 1) /
             (sizeof (union align))) * (sizeof (union align));
@@ -107,7 +109,8 @@ void*
 Arena_calloc(Arena_T arena, size_t count, size_t nbytes,
              const char* file, int line)
 {
-  Require(count > 0);
+  Require(nbytes > 0 && nbytes <= PTRDIFF_MAX);
+  Require(count > 0 && count <= PTRDIFF_MAX / nbytes);
 
   void* ptr = Arena_alloc(arena, count * nbytes, file, line);
   memset(ptr, '\0', count * nbytes);

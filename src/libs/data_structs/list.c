@@ -122,7 +122,7 @@ List_length(List_T list)
 bool
 List_find_key(List_T list, equal_data_FN equal_fn, Object_T key, node_t** pp_keynode__)
 {
-  Require(list);
+  /* An empty list is NULL and has no match. */
   Require(equal_fn);
   Require(key);
 

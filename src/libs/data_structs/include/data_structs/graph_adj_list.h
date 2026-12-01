@@ -20,6 +20,8 @@ typedef node_t edge_t;
 
 /**
  * @brief    Initialize a graph structure.
+ *
+ * It is a checked run-time error for `number_of_vertices` to be zero.
  */
 extern Graph_T Graph_new(size_t number_of_vertices, graph_type_et type);
 
@@ -30,6 +32,12 @@ extern Graph_T Graph_new(size_t number_of_vertices, graph_type_et type);
  */
 extern void Graph_add_edge(Graph_T graph, vertex vertex1, vertex vertex2,
                            int16_t weight);
+
+/**
+ * Delete the edge from `vertex1` to `vertex2` and, if the graph is
+ * undirected, its mirror. Return false if there is no such edge.
+ */
+extern bool Graph_delete_edge(Graph_T graph, vertex vertex1, vertex vertex2);
 
 /**
  * Return TRUE if there is an edge from vertexl to vertex2.

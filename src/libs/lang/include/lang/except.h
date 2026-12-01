@@ -57,10 +57,14 @@ void Except_throw(const Except_T* e, const char* file, int line);
 /**
  * @brief     A return statement used within TRY statements.
  *
- * It is a run-time error to use a C `return` statement
- * in TRY statements.
+ * It is a run-time error to use a C `return` statement in the TRY body: it
+ * leaves a dead frame on the exception stack. `RETURN` pops the frame first.
  *
- * @note Expression also can be returned: `RETURN exp`
+ * ATTENTION: Use `RETURN` only in the TRY body. The frame is popped before
+ *            the expression in `RETURN exp` is evaluated, so `exp` must not
+ *            raise: its exception would skip the handlers of this TRY. In
+ *            CATCH, ELSE and FINALLY the frame is already popped, so use a
+ *            plain `return` there.
  */
 #define RETURN switch (Except_stack = Except_stack->prev, 0) default: return
 
@@ -78,9 +82,8 @@ void Except_throw(const Except_T* e, const char* file, int line);
       Except_flag = Except_handled;
 
 /*
- * Catch all kind of exceptions if needed and try something else.
- * Code in ELSE will be executed whether an exception was raised or not.
- * NOTE: ELSE could be followed by other ELSE sections.
+ * Catch any exception not caught by a previous CATCH. It runs only when an
+ * exception was raised; use FINALLY for code that must always run.
  */
 #define ELSE                                                                \
       if (Except_flag == Except_entered) Except_stack = Except_stack->prev; \

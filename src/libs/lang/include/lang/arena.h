@@ -26,8 +26,10 @@ extern Arena_T  Arena_new(void);
 
 /**
  * Allocates `nbytes` bytes in arena and returns a pointer to the first byte.
- * The bytes are uninitialized. If `Arena_alloc` raises `Arena_Failed`, file and
- * line are reported as the offending source coordinates.
+ * The bytes are uninitialized. It is a checked runtime error for `nbytes` to
+ * be zero or greater than `PTRDIFF_MAX`. If `Arena_alloc` raises
+ * `Arena_Failed`, file and line are reported as the offending source
+ * coordinates.
  *
  * @throw  `Arena_Failed` if can't allocates memory.
  */
@@ -36,9 +38,10 @@ extern void*  Arena_alloc (Arena_T arena, size_t nbytes, const char* file, int l
 /**
  * Allocates space in arena for an array of count elements, each occupying
  * `nbytes`, and returns a pointer to the first element. It is a checked runtime
- * error for `count <= 0`. The elements are uninitialized. If `Arena_calloc`
- * raises `Arena_Failed`, file and line are reported as the offending source
- * coordinates.
+ * error for `count` or `nbytes` to be zero, or for `count * nbytes` to be
+ * greater than `PTRDIFF_MAX`. The elements are uninitialized. If
+ * `Arena_calloc` raises `Arena_Failed`, file and line are reported as the
+ * offending source coordinates.
  *
  * @throw  `Arena_Failed` if can't allocates memory.
  */

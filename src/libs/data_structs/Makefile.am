@@ -54,7 +54,8 @@ check_PROGRAMS = test/list.run           \
 								 test/queue.run          \
 								 test/sparse_matrix.run  \
 								 test/binary_tree.run    \
-								 test/heap.run
+								 test/heap.run           \
+								 test/graph_adj_list.run
 
 test_list_run_SOURCES = test/list.c
 test_list_run_CFLAGS = $(CHECK_CFLAGS)
@@ -91,6 +92,10 @@ test_binary_tree_run_LDADD = $(CHECK_LDADD)
 test_heap_run_SOURCES = test/heap.c
 test_heap_run_CFLAGS = $(CHECK_CFLAGS)
 test_heap_run_LDADD = $(CHECK_LDADD)
+
+test_graph_adj_list_run_SOURCES = test/graph_adj_list.c
+test_graph_adj_list_run_CFLAGS = $(CHECK_CFLAGS)
+test_graph_adj_list_run_LDADD = $(CHECK_LDADD)
 
 # 'test/<test name>.run.debug' target
 include $(top_srcdir)/m4/gdb.mk

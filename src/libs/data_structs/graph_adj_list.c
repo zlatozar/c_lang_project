@@ -1,6 +1,5 @@
 #include "data_structs/graph_adj_list.h"
 
-#include <stdlib.h>       /* malloc(), free() */
 #include "lang/assert.h"
 #include "lang/memory.h"
 #include "logger/log.h"
@@ -29,6 +28,8 @@ __equal_vertex(Object_T p_edge1, Object_T p_edge2)
 Graph_T
 Graph_new(size_t number_of_vertices, graph_type_et type)
 {
+  Require(number_of_vertices > 0);
+
   Graph_T graph;
   NEW(graph);
 
@@ -36,18 +37,22 @@ Graph_new(size_t number_of_vertices, graph_type_et type)
   graph->type = type;
 
   /*
-   * NOTE: Can't free `graph` using TRY/CATCH. Got compiler error:
-   *       "variable 'graph' might be clobbered by 'longjmp' or 'vfork'".
+   * `graph` is set before TRY and not changed inside it, so it keeps its
+   * value after `longjmp` and needs no `volatile`.
    */
 
   /* List of edges to all adjacent vertices. */
-  graph->edge_list = malloc(number_of_vertices * sizeof(List_T));
+  // *INDENT-OFF*
+  TRY
+    graph->edge_list = ALLOC(number_of_vertices * sizeof(List_T));
 
-  if (graph->edge_list == NULL) {
+  CATCH(Memory_Failed)
     Log_error("Memory allocation failed. Can't init adjacency list.");
     FREE(graph);
-    THROW(Memory_Failed);
-  }
+    RETHROW;
+
+  END_TRY;
+  // *INDENT-ON*
 
   for (size_t i = 0; i < number_of_vertices; ++i) {
     graph->edge_list[i] = List_new(); /* NULL in practice. */
@@ -81,8 +86,8 @@ __edge_append(List_T* p_list, vertex vertex_number, int16_t weight)
 void
 Graph_add_edge(Graph_T graph, vertex vertex1, vertex vertex2, int16_t weight)
 {
-  Require(vertex1 >= graph->number_of_vertices);
-  Require(vertex2 >= graph->number_of_vertices);
+  Require(vertex1 < graph->number_of_vertices);
+  Require(vertex2 < graph->number_of_vertices);
 
   Require(weight > 0);
   Require(weight < UNUSED_WEIGHT);
@@ -95,35 +100,40 @@ Graph_add_edge(Graph_T graph, vertex vertex1, vertex vertex2, int16_t weight)
 }
 
 /*
- * NOTE: If found edge node should be treated should use VERTEX and WEIGHT.
+ * Find the edge to `vertex_number` in `*p_list`, then free its data and
+ * the list node. The list frees only the node.
  */
-bool
-Graph_delete_edge(Graph_T graph, vertex vertex1, vertex vertex2)
+static bool
+__edge_delete(List_T* p_list, vertex vertex_number)
 {
-  Require(vertex1 >= graph->number_of_vertices);
-  Require(vertex2 >= graph->number_of_vertices);
-
-  edge_t* p_ignored__; /* Stored results are ignored. */
+  edge_t* p_found__;
 
   edge_data data;
-  data.vertex_number = vertex2;
+  data.vertex_number = vertex_number;
 
-  if (!List_find_key(graph->edge_list[vertex1], __equal_vertex,
-                     (Object_T)&data, &p_ignored__)) {
+  if (!List_find_key(*p_list, __equal_vertex, (Object_T)&data, &p_found__)) {
     return false;
   }
 
-  List_delete_node(&graph->edge_list[vertex1], p_ignored__);
+  Object_T p_edgedata = DATA(p_found__);
+  List_delete_node(p_list, p_found__);
+  FREE(p_edgedata);
+
+  return true;
+}
+
+bool
+Graph_delete_edge(Graph_T graph, vertex vertex1, vertex vertex2)
+{
+  Require(vertex1 < graph->number_of_vertices);
+  Require(vertex2 < graph->number_of_vertices);
+
+  if (!__edge_delete(&graph->edge_list[vertex1], vertex2)) {
+    return false;
+  }
 
   if (graph->type == UNDIRECTED) {
-    data.vertex_number = vertex1;
-
-    if (!List_find_key(graph->edge_list[vertex2], __equal_vertex,
-                       (Object_T)&data, &p_ignored__)) {
-      return false;
-    }
-
-    List_delete_node(&graph->edge_list[vertex2], p_ignored__);
+    return __edge_delete(&graph->edge_list[vertex2], vertex1);
   }
 
   return true;
@@ -132,8 +142,8 @@ Graph_delete_edge(Graph_T graph, vertex vertex1, vertex vertex2)
 bool
 Graph_is_adjacent(Graph_T graph, vertex vertex1, vertex vertex2)
 {
-  Require(vertex1 >= graph->number_of_vertices);
-  Require(vertex2 >= graph->number_of_vertices);
+  Require(vertex1 < graph->number_of_vertices);
+  Require(vertex2 < graph->number_of_vertices);
 
   edge_t* p_ignored__;
   edge_data data;
@@ -165,7 +175,7 @@ edge_t*
 Graph_edge_iterator(Graph_T graph, vertex vertex_number,
                     edge_t* p_last_return__)
 {
-  Require(vertex_number >= graph->number_of_vertices);
+  Require(vertex_number < graph->number_of_vertices);
 
   return List_iterator(graph->edge_list[vertex_number], p_last_return__);
 }
@@ -177,11 +187,18 @@ Graph_destroy(Graph_T* p_graph, free_data_FN free_data_fn)
   { List_destroy(& (*p_graph)->edge_list[i], free_data_fn); }
 
   FREE((*p_graph)->edge_list);
-  FREE(p_graph);
+  FREE(*p_graph);
+}
+
+/* FREE is a macro and has no address. Edges are allocated with ALLOC. */
+static void
+__free_edge(void* p_edge)
+{
+  FREE(p_edge);
 }
 
 void
 Graph_free(Graph_T* p_graph)
 {
-  Graph_destroy(p_graph, free);
+  Graph_destroy(p_graph, __free_edge);
 }

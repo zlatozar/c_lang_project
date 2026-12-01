@@ -187,7 +187,7 @@ Matrix_put(Matrix_T* p_matrix, int row, int col, Object_T value)
     RETHROW;
 
   END_TRY;
-  // *INDENT-OFF*
+  // *INDENT-ON*
 
   /*Insert in column list. */
   colprev = __get_previous_column(&rowheader, col);

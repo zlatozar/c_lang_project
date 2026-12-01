@@ -9,6 +9,7 @@
 
 #include "lang/memory.h"
 
+#include <stdint.h>      /* PTRDIFF_MAX                   */
 #include <stdlib.h>      /* malloc, calloc, realloc, free */
 #include <string.h>      /* memset                        */
 #include "lang/assert.h"
@@ -99,7 +100,8 @@ __dalloc(void* ptr, size_t size, const char* file, int line)
 void*
 Memory_alloc(size_t nbytes, const char* file, int line)
 {
-  Require(nbytes > 0);
+  /* A negative size converted to `size_t` is greater than PTRDIFF_MAX. */
+  Require(nbytes > 0 && nbytes <= PTRDIFF_MAX);
 
   /* Note that the number of bytes are multiple of the align size */
   nbytes = ((nbytes + sizeof (union align) - 1) / (sizeof (union align))) *
@@ -164,8 +166,8 @@ Memory_alloc(size_t nbytes, const char* file, int line)
 void*
 Memory_calloc(size_t count, size_t nbytes, const char* file, int line)
 {
-  Require(count > 0);
-  Require(nbytes > 0);
+  Require(nbytes > 0 && nbytes <= PTRDIFF_MAX);
+  Require(count > 0 && count <= PTRDIFF_MAX / nbytes);
 
   void* ptr = Memory_alloc(count * nbytes, file, line);
   memset(ptr, '\0', count * nbytes);
@@ -177,7 +179,7 @@ void*
 Memory_resize(void* ptr, size_t nbytes, const char* file, int line)
 {
   Require(ptr);
-  Require(nbytes > 0);
+  Require(nbytes > 0 && nbytes <= PTRDIFF_MAX);
 
   Descriptor_T desc = NULL;
 

@@ -108,6 +108,23 @@ TEST find_key(void)
   PASS();
 }
 
+TEST find_key_empty(void)
+{
+  List_T list = List_new();
+
+  Data_T key = malloc(sizeof(data_t));
+  key->value = 42;
+
+  node_t* match_node = NULL;
+
+  ASSERT_FALSE(List_find_key(list, equal_fn, (Object_T)key, &match_node));
+  ASSERT_EQ(NULL, match_node);
+
+  free(key);
+
+  PASS();
+}
+
 TEST length(void)
 {
   List_T list = List_new();
@@ -139,6 +156,7 @@ int main(int argc, char** argv)
   RUN_TEST(append);
   RUN_TEST(traverse);
   RUN_TEST(find_key);
+  RUN_TEST(find_key_empty);
   RUN_TEST(length);
   RUN_TEST(free_non_empty);
   GREATEST_MAIN_END();

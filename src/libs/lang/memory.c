@@ -9,6 +9,7 @@
 
 #include "lang/memory.h"
 
+#include <stdint.h>       /* PTRDIFF_MAX                   */
 #include <stdlib.h>       /* malloc, calloc, realloc, free */
 #include "lang/assert.h"
 #include "lang/macros.h"
@@ -19,7 +20,8 @@ const Except_T Memory_Failed = { "Memory allocation failed" };
 void*
 Memory_alloc(size_t nbytes, const char* file, int line)
 {
-  Require(nbytes > 0);
+  /* A negative size converted to `size_t` is greater than PTRDIFF_MAX. */
+  Require(nbytes > 0 && nbytes <= PTRDIFF_MAX);
 
   void* ptr = malloc(nbytes);
 
@@ -36,8 +38,8 @@ Memory_alloc(size_t nbytes, const char* file, int line)
 void*
 Memory_calloc(size_t count, size_t nbytes, const char* file, int line)
 {
-  Require(count > 0);
-  Require(nbytes > 0);
+  Require(nbytes > 0 && nbytes <= PTRDIFF_MAX);
+  Require(count > 0 && count <= PTRDIFF_MAX / nbytes);
 
   void* ptr = calloc(count, nbytes);
 
@@ -54,7 +56,7 @@ void*
 Memory_resize(void* ptr, size_t nbytes, const char* file, int line)
 {
   Require(ptr);
-  Require(nbytes > 0);
+  Require(nbytes > 0 && nbytes <= PTRDIFF_MAX);
 
   void* tmp;
   tmp = realloc(ptr, nbytes);
