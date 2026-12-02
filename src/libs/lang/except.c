@@ -8,7 +8,7 @@
 #define STACK_BUFF 64
 
 static void
-except_backtrace(void)
+except_backtrace_(void)
 {
   void* buffer[STACK_BUFF];
 
@@ -61,7 +61,7 @@ Except_throw(const Except_T* e, const char* file, int line)
     { fprintf(stderr, " Raised at [%s: %d]\n", file, line); }
 
 #if defined(__linux__) && defined(DEBUG)
-    except_backtrace();
+    except_backtrace_();
 #else
     fprintf(stderr, "Aborting...\n");
 #endif

@@ -4,7 +4,7 @@
 const Except_T Assert_Failed = { "Assertion failed" };
 const Except_T Precondition_Failed = { "Pre-condition failed" };
 const Except_T Postcondition_Failed = { "Post-condition failed" };
-const Except_T Invariant_Error = { "Invariant error" };
+const Except_T Invariant_Failed = { "Invariant failed" };
 
 /* NOTE: Parenthesis suppress macro expansion */
 

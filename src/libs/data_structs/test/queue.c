@@ -17,6 +17,15 @@ TEST new_free(void)
   PASS();
 }
 
+TEST free_empty(void)
+{
+  Queue_T queue = Queue_new();
+  ASSERT(Queue_is_empty(queue));
+
+  Queue_free(queue);
+  PASS();
+}
+
 TEST length(void)
 {
   Queue_T queue = Queue_new();
@@ -37,6 +46,7 @@ int main(int argc, char** argv)
 {
   GREATEST_MAIN_BEGIN();
   RUN_TEST(new_free);
+  RUN_TEST(free_empty);
   RUN_TEST(length);
   GREATEST_MAIN_END();
 }

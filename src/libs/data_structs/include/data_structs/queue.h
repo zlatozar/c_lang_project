@@ -26,9 +26,9 @@ extern bool Queue_is_empty(Queue_T queue);
 extern void Queue_add(Queue_T queue, Object_T data);
 
 /**
- * Remove a value from queue and put in `p_data`.
+ * Remove a value from queue and put it in `p_data_out`.
  */
-bool Queue_remove(Queue_T queue, Object_T* p_data);
+extern bool Queue_remove(Queue_T queue, Object_T* p_data_out);
 
 /**
  * @brief    Number of list elements.

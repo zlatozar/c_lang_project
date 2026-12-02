@@ -25,9 +25,9 @@ extern Matrix_T Matrix_new(void);
 extern void Matrix_put(Matrix_T* p_matrix, int row, int col, Object_T value);
 
 /**
- * Set `p_value__` to the value at p_matrix[row][col].
+ * Set `p_value_out` to the value at p_matrix[row][col].
  */
-extern bool Matrix_get(Matrix_T* p_matirx, int row, int col, Object_T* p_value__);
+extern bool Matrix_get(Matrix_T* p_matirx, int row, int col, Object_T* p_value_out);
 
 /**
  * Free the space used by p_matrix[row][col]. This assumes the

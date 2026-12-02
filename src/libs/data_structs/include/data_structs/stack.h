@@ -33,12 +33,12 @@ extern bool Stack_is_empty(Stack_T stack);
 extern void Stack_push(Stack_T stack, Object_T data);
 
 /**
- * @brief    Pop the top value of the stack and put in `p_data__`.
+ * @brief    Pop the top value of the stack and put in `p_data_out`.
  *
  * It is checked runtime error if empty stack is passed.
  * Client code should be responsible to free poped data.
  */
-extern bool Stack_pop(Stack_T stack, Object_T* p_data__);
+extern bool Stack_pop(Stack_T stack, Object_T* p_data_out);
 
 /**
  * @brief    Return the value at the top of the stack without removing it.
@@ -46,7 +46,7 @@ extern bool Stack_pop(Stack_T stack, Object_T* p_data__);
  * It is checked runtime error if empty stack is passed.
  * Client code should be responsible to free poped data.
  */
-extern bool Stack_peel(Stack_T stack, Object_T* p_data__);
+extern bool Stack_peel(Stack_T stack, Object_T* p_data_out);
 
 /**
  * @brief    Destroy stack as free all left data.

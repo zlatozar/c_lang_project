@@ -49,7 +49,7 @@ extern void Invariant(int exp);
 #define Assert(exp)     ( (void)((exp) || (THROW(Assert_Failed), 0))        )
 #define Require(exp)    ( (void)((exp) || (THROW(Precondition_Failed), 0))  )
 #define Ensure(exp)     ( (void)((exp) || (THROW(Postcondition_Failed), 0)) )
-#define Invariant(exp)  ( (void)((exp) || (THROW(Invariant_Error), 0))      )
+#define Invariant(exp)  ( (void)((exp) || (THROW(Invariant_Failed), 0))      )
 
 #endif  /* NDEBUG */
 #endif  /* LANG_ASSERT_H */

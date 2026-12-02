@@ -17,14 +17,14 @@ struct double_node {
 #define NEXT(p_node) ((p_node)->next)
 #define PREV(p_node) ((p_node)->prev)
 
-/* `pp_node` points position where node should be situated. */
+/* `pp_node_out` points to the position where the new node should be placed. */
 static void
-__allocate_double_node(doublenode_t** pp_node, Object_T data)
+allocate_double_node_(Object_T data, doublenode_t** pp_node_out)
 {
   doublenode_t* p_node;
   NEW(p_node);
 
-  *pp_node = p_node;
+  *pp_node_out = p_node;
 
   DATA(p_node) = data;
   NEXT(p_node) = NULL;
@@ -32,14 +32,14 @@ __allocate_double_node(doublenode_t** pp_node, Object_T data)
 }
 
 static void
-__free_double_node(doublenode_t** pp_node)
+free_double_node_(doublenode_t** pp_node)
 {
   FREE(*pp_node);
 }
 
 /* Delete given `p_node` from `p_list`. */
 static void
-__delete_double_node(DoubleList_T* p_list, doublenode_t* p_node)
+delete_double_node_(DoubleList_T* p_list, doublenode_t* p_node)
 {
   DoubleList_T prev, next;
 
@@ -61,7 +61,7 @@ __delete_double_node(DoubleList_T* p_list, doublenode_t* p_node)
     }
   }
 
-  __free_double_node(&p_node);
+  free_double_node_(&p_node);
 }
 
 /* __________________________________________________________________________ */
@@ -85,7 +85,7 @@ DoubleList_insert(DoubleList_T* p_list, Object_T data)
   Require(p_list);
 
   doublenode_t* new_node;
-  __allocate_double_node(&new_node, data);
+  allocate_double_node_(data, &new_node);
 
   if (DoubleList_is_empty(*p_list)) {
     PREV(new_node) = NULL;
@@ -108,7 +108,7 @@ void
 DoubleList_append(DoubleList_T* p_list, Object_T data)
 {
   doublenode_t* p_node;
-  __allocate_double_node(&p_node, data);
+  allocate_double_node_(data, &p_node);
 
   if (DoubleList_is_empty(*p_list)) {
     *p_list = p_node;
@@ -169,15 +169,15 @@ DoubleList_nth(DoubleList_T list, int idx)
 }
 
 bool
-DoubleList_delete_head(DoubleList_T* p_list, Object_T* p_data__)
+DoubleList_delete_head(DoubleList_T* p_list, Object_T* p_data_out)
 {
   if (DoubleList_is_empty(*p_list)) {
     Log_debug("Can't delete from empty double list.");
     return false;
   }
 
-  *p_data__ = DATA(*p_list);
-  __delete_double_node(p_list, *p_list /* Fist node in practice. */);
+  *p_data_out = DATA(*p_list);
+  delete_double_node_(p_list, *p_list /* Fist node in practice. */);
 
   return true;
 }

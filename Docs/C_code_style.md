@@ -459,7 +459,9 @@ void myfunc(void);
 void MYFunc(void);
 void myFunc();
 ```
-- Local(private) functions should be prefixed with `__`
+- Local (private) functions are `static`, and their lowercase names end in one underscore:
+  `find_`, `free_node_`. Never start a name with `_` or `__`. Helpers shared by the files
+  of one library are named `Module__name` and declared in a private header
 - Function return values or calculations that are obtained and then never change declare
   them `const`
 ```c
@@ -510,7 +512,7 @@ foo(void)
 
 /* OK */
 static const char*
-get_string(void) {
+get_string_(void) {
   return "Hello world!\r\n";
 }
 ```
@@ -527,25 +529,33 @@ const char* foo(void)
 - Extensively use `assert` to outline the function contract. See also project `assert.h`
 - When defining function's parameters order is this: structure(changed by side-effects),
   then additional params
-- If function has *output* parameters they should be at the end and suffixed with `__`,
-  actual parameters(that will be passed) has suffix `_out`
+- If a function has *output* parameters, they go at the end and their names end in `_out`.
+  The variable the caller passes keeps its domain name: `&` already shows that the call
+  writes it, and after the call it is ordinary data
 ```c
-static Matrix_T
-Matrix_get(Matrix_T m, int row, int col, void* p_value_) {
+bool
+Matrix_get(Matrix_T* p_matrix, int row, int col, Object_T* p_value_out) {
   ....
-  *p_value_ = DATA(rowprev);
+  *p_value_out = DATA(rowprev);
+}
+
+Object_T value;
+if (Matrix_get(&matrix, row, col, &value)) {
+  ...
 }
 ```
-- Named functions parameters:
+- Named functions parameters. When a macro wraps a function, the macro takes the public
+  name and the function behind it adds `_impl`: `foo` calls `foo_impl`. Never mark the
+  function with a leading underscore (`_foo`); those names are reserved.
 ```c
-struct _foo_args {
+struct foo_args {
     int arg1;
     const char* arg2;
     void* arg3;
 };
 
-#define foo(...) _foo((struct _foo_args){__VA_ARGS__})
-int _foo(struct _foo_args args) {
+#define foo(...) foo_impl((struct foo_args){__VA_ARGS__})
+int foo_impl(struct foo_args args) {
     /* Use arguments as args.arg1, args.arg2 and args.arg3 */
     /* Do some other things etc etc */
     return 0;
@@ -734,6 +744,8 @@ extern void List_free(List_T* p_list);
 ```
 
 - Enums `typedef` declarations ends with `_et`.
+- Enum constants in a public header start with the module name in upper case:
+  `GRAPH_DIRECTED`, `BINTREE_IN_ORDER`.
 - Unions name `typedef` declarations ends `_ut`.
 
 - When initializing structure on declaration, use `C99` initialization style

@@ -8,7 +8,7 @@
 #if !defined(LANG_ARENA_H)
 #define LANG_ARENA_H
 
-#include <stddef.h>
+#include <stddef.h> /* size_t */
 #include "except.h"
 
 typedef struct arena* Arena_T;

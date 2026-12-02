@@ -171,6 +171,7 @@ AX_TRY_CFLAGS([-Wduplicated-branches], [AX_CFLAGS([-Wduplicated-branches])])
 
 AX_TRY_CFLAGS([-Wformat], [AX_CFLAGS([-Wformat=2])])
 AX_TRY_CFLAGS([-Wundef], [AX_CFLAGS([-Wundef])])
+AX_TRY_CFLAGS([-Wreserved-identifier], [AX_CFLAGS([-Wreserved-identifier])])
 AX_TRY_CFLAGS([-Wshadow], [AX_CFLAGS([-Wshadow])])
 AX_TRY_CFLAGS([-Wwrite-strings], [AX_CFLAGS([-Wwrite-strings])])
 AX_TRY_CFLAGS([-Wstrict-prototypes], [AX_CFLAGS([-Wstrict-prototypes])])

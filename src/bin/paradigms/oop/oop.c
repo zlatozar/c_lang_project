@@ -8,14 +8,14 @@ struct interface_animal {
 };
 
 typedef struct cat {
-  struct _cat_vtable {
+  struct cat_vtable {
     const char* (*meow)(void);
   }* vtable;
   char* name;
 } Cat;
 
 typedef struct dog {
-  struct _dog_vtable {
+  struct dog_vtable {
     const char* (*bark)(void);
   }* vtable;
   char* name;
@@ -30,24 +30,25 @@ dog_bark(void) { return "Bark!"; }
 void
 make_it_say(struct interface_animal* animal)
 {
-  puts(animal->vtable.saySomething());
+  puts(animal->vtable->saySomething());
 }
 
-struct _cat_vtable _cat_methods = {cat_meow};
-struct _dog_vtable _dog_methods = {dog_bark};
+static struct cat_vtable cat_methods = {cat_meow};
+static struct dog_vtable dog_methods = {dog_bark};
 
 
 int
 main(void)
 {
   Cat* cat = malloc(sizeof(Cat));
-  cat->vtable = &_cat_methods;
+  cat->vtable = &cat_methods;
 
   Dog* dog = malloc(sizeof(Dog));
-  dog->vtable = &_dog_methods;
+  dog->vtable = &dog_methods;
 
-  make_it_say(cat); /* Meow! */
-  make_it_say(dog); /* Bark! */
+  /* Cat and Dog start with a vtable pointer, so they can pass as an animal. */
+  make_it_say((struct interface_animal*)cat); /* Meow! */
+  make_it_say((struct interface_animal*)dog); /* Bark! */
 
   return 0;
 }

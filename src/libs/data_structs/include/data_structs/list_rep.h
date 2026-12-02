@@ -30,8 +30,8 @@ typedef node_t* CircList_T;
 /* __________________________________________________________________________ */
 /*                                                          Helper functions  */
 
-extern void List__allocate_node(node_t** pp_node, Object_T data);
+extern void List__allocate_node(Object_T data, node_t** pp_node_out);
 
-extern void List__free_node(node_t** PP_nod);
+extern void List__free_node(node_t** pp_node);
 
 #endif  /* DATA_STRUCTS_LIST_REP_H */

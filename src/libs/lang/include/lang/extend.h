@@ -51,14 +51,14 @@ typedef int cmp_data_FN(Object_T, Object_T);
  * but also how they manage the store. Because we don't know what will be stored,
  * function interface is introduced.
  */
-typedef void (*free_data_FN)(void*);
+typedef void free_data_FN(void*);
 
 /**
  * In many cases only client knows how to print data stored in structures
  * without type information that's why additional functions with this knowledge
  * should be passed.
  */
-typedef void (*print_data_FN)(Object_T);
+typedef void print_data_FN(Object_T);
 
 /**
  * @brief    Used to indicate if allocation de-allocation succeed.
@@ -67,15 +67,15 @@ typedef void (*print_data_FN)(Object_T);
  * abstraction use this allocated memory and do some logic - could allocate
  * more. Then next abstraction of abstraction and so on. Problem in one of this
  * layers cause cascade for problems up to the top. That's way it is very import
- * to track memory problems checking `mem_status` and do rearguard actions in
- * case of ERROR eg. free memory, log or graceful stop.
+ * to track memory problems checking `mem_status_et` and do rearguard actions in
+ * case of MEM_ERROR eg. free memory, log or graceful stop.
  * @see    `List` ADT as an example usage
  *
  * Another way of doing this is using exceptions.
  * @see    `mem.h`
  * @see    `except.h`
  */
-typedef enum { OK, ERROR } mem_status;
+typedef enum { MEM_OK, MEM_ERROR } mem_status_et;
 
 #define bitsizeof(type)  ((CHAR_BIT) * sizeof(type))
 

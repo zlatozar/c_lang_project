@@ -1,9 +1,9 @@
 #include "logger/log.h"
 
-#include <time.h>
+#include <time.h> /* time, localtime, strftime */
 
 char*
-time_now(void)
+Log_time_now(void)
 {
   time_t rawtime;
   time(&rawtime);

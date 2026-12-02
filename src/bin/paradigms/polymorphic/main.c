@@ -4,7 +4,7 @@
 #include "polymorphic/second_impl.h"
 
 static void
-calculate(Interface_T interface)
+calculate_(Interface_T interface)
 {
   void* impl = interface->Interface_new();
 
@@ -16,8 +16,8 @@ int
 main(void)
 {
   /* Use fist interface implementation. */
-  calculate(&impl_one);
+  calculate_(&impl_one);
 
   /* Use second interface implementation. */
-  calculate(&impl_two);
+  calculate_(&impl_two);
 }

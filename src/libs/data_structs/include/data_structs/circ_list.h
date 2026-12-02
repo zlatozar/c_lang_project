@@ -32,9 +32,9 @@ extern void CircList_insert(CircList_T* p_circlist, Object_T data);
 extern void CircList_append(CircList_T* p_circlist, Object_T data);
 
 /**
- * Delete the first node in `p_circlist` and return the data in `p_data__`.
+ * Delete the first node in `p_circlist` and return the data in `p_data_out`.
  */
-extern bool CircList_delete(CircList_T* p_circlist, Object_T* p_data__);
+extern bool CircList_delete(CircList_T* p_circlist, Object_T* p_data_out);
 
 /**
  * Call `apply_fn` with the DATA field of each node in `CircList_T`.

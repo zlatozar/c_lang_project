@@ -10,7 +10,7 @@
 typedef struct tree_node btnode_t;
 typedef btnode_t* BinTree_T;
 
-typedef enum { PRE_ORDER, IN_ORDER, POST_ORDER } order_et;
+typedef enum { BINTREE_PRE_ORDER, BINTREE_IN_ORDER, BINTREE_POST_ORDER } order_et;
 
 /**
  * Initialize an empty tree.

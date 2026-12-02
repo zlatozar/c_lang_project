@@ -45,19 +45,19 @@ extern bool Graph_delete_edge(Graph_T graph, vertex vertex1, vertex vertex2);
 extern bool Graph_is_adjacent(Graph_T graph, vertex vertex1, vertex vertex2);
 
 /**
- * Return the number of vertices in `p_vertex_cnt__` and the number of
- * edges in `p_edge_cnt__`.
+ * Return the number of vertices in `p_vertex_cnt_out` and the number of
+ * edges in `p_edge_cnt_out`.
  */
-extern void Graph_size(Graph_T graph, size_t* p_vertex_cnt__, size_t* p_edge_cnt__);
+extern void Graph_size(Graph_T graph, size_t* p_vertex_cnt_out, size_t* p_edge_cnt_out);
 
 /**
  * Return all the edges out of `vertex_number` in turn. To start
- * `p_last_return__` should be NULL. In subsequent calls, it should be what
+ * `p_last_return` should be NULL. In subsequent calls, it should be what
  * was returned in the previous call. When there are no more edges, NULL is
  * returned.
  */
 extern edge_t* Graph_edge_iterator(Graph_T graph, vertex vertex_number,
-                                   edge_t* p_last_return__);
+                                   edge_t* p_last_return);
 
 /**
  * Delete an entire graph by destroying the lists and then

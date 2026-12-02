@@ -24,7 +24,7 @@
 #if !defined(LANG_MEM_H)
 #define LANG_MEM_H
 
-#include <stddef.h>
+#include <stddef.h> /* size_t */
 #include "except.h"
 
 /* GLOBAL declaration */

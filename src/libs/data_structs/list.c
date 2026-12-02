@@ -23,7 +23,7 @@ List_insert(List_T* p_list, Object_T data)
   Require(p_list);
 
   node_t* p_node;
-  List__allocate_node(&p_node, data);
+  List__allocate_node(data, &p_node);
 
   NEXT(p_node) = *p_list;
   *p_list = p_node;
@@ -33,7 +33,7 @@ void
 List_append(List_T* p_list, Object_T data)
 {
   node_t* p_node;
-  List__allocate_node(&p_node, data);
+  List__allocate_node(data, &p_node);
 
   if (List_is_empty(*p_list)) {
     *p_list = p_node;
@@ -71,14 +71,14 @@ List_delete_node(List_T* p_list, node_t* p_node)
 
 /* Instead return pointer to pointer it is more convenient to pass out param. */
 bool
-List_delete_head(List_T* p_list, Object_T* p_data__)
+List_delete_head(List_T* p_list, Object_T* p_data_out)
 {
   if (List_is_empty(*p_list)) {
     Log_debug("Can't delete from empty list.");
     return false;
   }
 
-  *p_data__ = DATA(*p_list);
+  *p_data_out = DATA(*p_list);
   List_delete_node(p_list, *p_list /* Fist node in practice. */);
 
   return true;
@@ -118,9 +118,9 @@ List_length(List_T list)
   return n;
 }
 
-/* Searching same as `key` and if found, `pp_keynode__` is instance of it in the list. */
+/* Searching same as `key` and if found, `pp_keynode_out` is instance of it in the list. */
 bool
-List_find_key(List_T list, equal_data_FN equal_fn, Object_T key, node_t** pp_keynode__)
+List_find_key(List_T list, equal_data_FN equal_fn, Object_T key, node_t** pp_keynode_out)
 {
   /* An empty list is NULL and has no match. */
   Require(equal_fn);
@@ -130,7 +130,7 @@ List_find_key(List_T list, equal_data_FN equal_fn, Object_T key, node_t** pp_key
   while ((p_curr = List_iterator(list, p_curr)) != NULL) {
 
     if (equal_fn(key, DATA(p_curr))) {
-      *pp_keynode__ = p_curr;
+      *pp_keynode_out = p_curr;
       return true;
     }
   }
@@ -138,7 +138,7 @@ List_find_key(List_T list, equal_data_FN equal_fn, Object_T key, node_t** pp_key
 }
 
 void
-List_print(const List_T list, print_data_FN print_data_fn)
+List_print(List_T list, print_data_FN print_data_fn)
 {
   node_t* curr_node = NULL;
   while ((curr_node = List_iterator(list, curr_node)) != NULL) {

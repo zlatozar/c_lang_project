@@ -44,7 +44,7 @@ LStack_push(LStack_T stack, Object_T data)
 }
 
 bool
-LStack_pop(LStack_T stack, Object_T* p_data__)
+LStack_pop(LStack_T stack, Object_T* p_data_out)
 {
   Require(stack);
 
@@ -52,18 +52,18 @@ LStack_pop(LStack_T stack, Object_T* p_data__)
     return false;
   }
 
-  List_delete_head(&stack->storage, p_data__);
+  List_delete_head(&stack->storage, p_data_out);
   stack->count--;
   return true;
 }
 
 bool
-LStack_peel(LStack_T stack, Object_T* p_data__)
+LStack_peel(LStack_T stack, Object_T* p_data_out)
 {
-  if (!LStack_pop(stack, p_data__))
+  if (!LStack_pop(stack, p_data_out))
   { return false; }
 
-  LStack_push(stack, *p_data__);
+  LStack_push(stack, *p_data_out);
   return true;
 }
 

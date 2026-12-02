@@ -39,7 +39,7 @@ extern Except_Frame* Except_stack;
 extern const Except_T Assert_Failed;
 extern const Except_T Precondition_Failed;
 extern const Except_T Postcondition_Failed;
-extern const Except_T Invariant_Error;
+extern const Except_T Invariant_Failed;
 
 /**
  * @brief    Raises exception `e` at source coordinate file and line.

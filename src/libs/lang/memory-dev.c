@@ -54,7 +54,7 @@ static struct descriptor freelist = { .free = &freelist };
 typedef struct descriptor* Descriptor_T;
 
 static Descriptor_T
-__find(const void* ptr)
+find_(const void* ptr)
 {
   Descriptor_T desc = htab[hash(ptr, htab)];
 
@@ -66,7 +66,7 @@ __find(const void* ptr)
 }
 
 static Descriptor_T
-__dalloc(void* ptr, size_t size, const char* file, int line)
+dalloc_(void* ptr, size_t size, const char* file, int line)
 {
   Require(ptr);
 
@@ -117,7 +117,7 @@ Memory_alloc(size_t nbytes, const char* file, int line)
       /* Cast to make possible pointer arithmetic. */
       ptr = (char*)desc->ptr + desc->size;
 
-      if ((desc = __dalloc(ptr, nbytes, file, line)) != NULL) {
+      if ((desc = dalloc_(ptr, nbytes, file, line)) != NULL) {
         unsigned h = hash(ptr, htab);
         desc->link = htab[h];
         htab[h] = desc;
@@ -138,7 +138,7 @@ Memory_alloc(size_t nbytes, const char* file, int line)
       Descriptor_T new_desc = NULL;
 
       if ((ptr = malloc(nbytes + NALLOC)) == NULL
-          || (new_desc = __dalloc(ptr, nbytes + NALLOC, __FILE__, __LINE__)) == NULL) {
+          || (new_desc = dalloc_(ptr, nbytes + NALLOC, __FILE__, __LINE__)) == NULL) {
 
         if (ptr != NULL) {
           free(ptr);
@@ -184,7 +184,7 @@ Memory_resize(void* ptr, size_t nbytes, const char* file, int line)
   Descriptor_T desc = NULL;
 
   if (((unsigned long)ptr) % (sizeof (union align)) != 0
-      || (desc = __find(ptr)) == NULL || desc->free) {
+      || (desc = find_(ptr)) == NULL || desc->free) {
 
     Except_throw(&Assert_Failed, file, line);
   }
@@ -206,7 +206,7 @@ Memory_free(void* ptr, const char* file, int line)
     Descriptor_T desc = NULL;
 
     if (((unsigned long)ptr) % (sizeof (union align)) != 0
-        || (desc = __find(ptr)) == NULL || desc->free) {
+        || (desc = find_(ptr)) == NULL || desc->free) {
 
       Except_throw(&Assert_Failed, file, line);
     }

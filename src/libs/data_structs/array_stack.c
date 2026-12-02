@@ -9,7 +9,7 @@
 
 #define RESIZE_STEP 100
 
-const unsigned int k_initial_size = 50;
+static const unsigned int k_initial_size = 50;
 
 struct stack {
   Object_T* storage;
@@ -71,7 +71,7 @@ Stack_push(Stack_T stack, Object_T data)
 }
 
 bool
-Stack_pop(Stack_T stack, Object_T* p_data__)
+Stack_pop(Stack_T stack, Object_T* p_data_out)
 {
   Require(stack);
 
@@ -81,18 +81,18 @@ Stack_pop(Stack_T stack, Object_T* p_data__)
 
   /* Next push will override poped data. */
   stack->top--;
-  *p_data__ = *stack->top;
+  *p_data_out = *stack->top;
   return true;
 }
 
 /* Note: It is `pop` then `push` operation. */
 bool
-Stack_peel(Stack_T stack, Object_T* p_data__)
+Stack_peel(Stack_T stack, Object_T* p_data_out)
 {
-  if (!Stack_pop(stack, p_data__))
+  if (!Stack_pop(stack, p_data_out))
   { return false; }
 
-  Stack_push(stack, *p_data__);
+  Stack_push(stack, *p_data_out);
   return true;
 }
 
@@ -102,13 +102,13 @@ Stack_destroy(Stack_T stack, free_data_FN free_data_fn)
   if (!Stack_is_empty(stack)) {
     Log_warn("Stack is not empty.");
 
-    Object_T stale_out;
-    while (Stack_pop(stack, &stale_out)) {
+    Object_T stale;
+    while (Stack_pop(stack, &stale)) {
       if (free_data_fn == NULL) {
-        FREE(stale_out);
+        FREE(stale);
 
       } else {
-        free_data_fn(stale_out);
+        free_data_fn(stale);
       }
     }
   }

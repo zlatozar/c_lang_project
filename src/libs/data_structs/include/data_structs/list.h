@@ -39,11 +39,11 @@ List_delete_node(List_T* p_list, node_t* p_node);
 
 /**
  * Delete the first node in `*p_list` and return pointer to deleted DATA in
- * `p_data__` if operation succeed otherwise `false`. It is checked runtime error
+ * `p_data_out` if operation succeed otherwise `false`. It is checked runtime error
  * if given list is empty. Client should take care to free memory of the
  * returned data.
  */
-extern bool List_delete_head(List_T* p_list, Object_T* p_data__);
+extern bool List_delete_head(List_T* p_list, Object_T* p_data_out);
 
 /**
  * Call `apply_fn` with the DATA field of each node in `List_T`.
@@ -68,17 +68,17 @@ extern size_t List_length(List_T list);
 /**
  * @brief    Find the node in the list that has a data—matching key.
  *
- * If the node is found, it is passed back in `*pp_keynode__` - `true` is returned.
+ * If the node is found, it is passed back in `*pp_keynode_out` - `true` is returned.
  * `comp_data_fn` is a comparison function that returns `true` when there is a match.
  * An empty list has no match.
  */
 extern bool List_find_key(List_T list, equal_data_FN comp_data_fn, Object_T key,
-                          node_t** pp_keynode__);
+                          node_t** pp_keynode_out);
 
 /**
  * @brief    Print list data.
  */
-extern void List_print(const List_T list, print_data_FN print_data_fn);
+extern void List_print(List_T list, print_data_FN print_data_fn);
 
 /**
  * @brief    Delete every node in the given list.

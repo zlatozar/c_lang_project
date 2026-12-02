@@ -10,18 +10,18 @@ const Except_T Unknown_Exception = { "Unknown exception." };
 /*                                                          Helper functions  */
 
 static void
-inner_inner_fn(void) {
+inner_inner_fn_(void) {
   THROW(UnitTest_Exception);
 }
 
 static void
-inner_fn(void) {
-  inner_inner_fn();
+inner_fn_(void) {
+  inner_inner_fn_();
 }
 
 static void
-throw_excpetion(void) {
-  inner_fn();
+throw_excpetion_(void) {
+  inner_fn_();
 }
 
 /* __________________________________________________________________________ */
@@ -29,7 +29,7 @@ throw_excpetion(void) {
 TEST throw_catch(void)
 {
   TRY
-    throw_excpetion();
+    throw_excpetion_();
 
   CATCH(Unknown_Exception)
     ASSERT(0);

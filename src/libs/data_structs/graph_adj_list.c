@@ -4,9 +4,9 @@
 #include "lang/memory.h"
 #include "logger/log.h"
 
-/* List node (access stored with DATA) has edge information (cast to edge_data). */
-#define WEIGHT(edge_node) ( ((edge_data *)DATA(edge_node))->weight )
-#define VERTEX(edge_node) ( ((edge_data *)DATA(edge_node))->vertex_number )
+/* List node (access stored with DATA) has edge information (cast to edge_data_t). */
+#define WEIGHT(edge_node) ( ((edge_data_t *)DATA(edge_node))->weight )
+#define VERTEX(edge_node) ( ((edge_data_t *)DATA(edge_node))->vertex_number )
 
 struct graph_descriptor {
   graph_type_et type;
@@ -14,11 +14,14 @@ struct graph_descriptor {
   List_T* edge_list;
 };
 
+static equal_data_FN equal_vertex_;
+static free_data_FN free_edge_;
+
 static bool
-__equal_vertex(Object_T p_edge1, Object_T p_edge2)
+equal_vertex_(Object_T edge1, Object_T edge2)
 {
   return
-    ((edge_data*)p_edge1)->vertex_number == ((edge_data*)p_edge2)->vertex_number;
+    ((edge_data_t*)edge1)->vertex_number == ((edge_data_t*)edge2)->vertex_number;
 }
 
 /*
@@ -62,12 +65,12 @@ Graph_new(size_t number_of_vertices, graph_type_et type)
 }
 
 /*
- * Allocate and append an `edge_data` node to a list.
+ * Allocate and append an `edge_data_t` node to a list.
  */
 static void
-__edge_append(List_T* p_list, vertex vertex_number, int16_t weight)
+edge_append_(List_T* p_list, vertex vertex_number, int16_t weight)
 {
-  edge_data* p_edgedata = ALLOC(sizeof(edge_data));
+  edge_data_t* p_edgedata = ALLOC(sizeof(edge_data_t));
 
   p_edgedata->weight = weight;
   p_edgedata->vertex_number = vertex_number;
@@ -92,10 +95,10 @@ Graph_add_edge(Graph_T graph, vertex vertex1, vertex vertex2, int16_t weight)
   Require(weight > 0);
   Require(weight < UNUSED_WEIGHT);
 
-  __edge_append(&graph->edge_list[vertex1], vertex2, weight);
+  edge_append_(&graph->edge_list[vertex1], vertex2, weight);
 
-  if (graph->type == UNDIRECTED) {
-    __edge_append(&graph->edge_list[vertex2], vertex1, weight);
+  if (graph->type == GRAPH_UNDIRECTED) {
+    edge_append_(&graph->edge_list[vertex2], vertex1, weight);
   }
 }
 
@@ -104,20 +107,20 @@ Graph_add_edge(Graph_T graph, vertex vertex1, vertex vertex2, int16_t weight)
  * the list node. The list frees only the node.
  */
 static bool
-__edge_delete(List_T* p_list, vertex vertex_number)
+edge_delete_(List_T* p_list, vertex vertex_number)
 {
-  edge_t* p_found__;
+  edge_t* p_found;
 
-  edge_data data;
+  edge_data_t data;
   data.vertex_number = vertex_number;
 
-  if (!List_find_key(*p_list, __equal_vertex, (Object_T)&data, &p_found__)) {
+  if (!List_find_key(*p_list, equal_vertex_, (Object_T)&data, &p_found)) {
     return false;
   }
 
-  Object_T p_edgedata = DATA(p_found__);
-  List_delete_node(p_list, p_found__);
-  FREE(p_edgedata);
+  Object_T edgedata = DATA(p_found);
+  List_delete_node(p_list, p_found);
+  FREE(edgedata);
 
   return true;
 }
@@ -128,12 +131,12 @@ Graph_delete_edge(Graph_T graph, vertex vertex1, vertex vertex2)
   Require(vertex1 < graph->number_of_vertices);
   Require(vertex2 < graph->number_of_vertices);
 
-  if (!__edge_delete(&graph->edge_list[vertex1], vertex2)) {
+  if (!edge_delete_(&graph->edge_list[vertex1], vertex2)) {
     return false;
   }
 
-  if (graph->type == UNDIRECTED) {
-    return __edge_delete(&graph->edge_list[vertex2], vertex1);
+  if (graph->type == GRAPH_UNDIRECTED) {
+    return edge_delete_(&graph->edge_list[vertex2], vertex1);
   }
 
   return true;
@@ -145,39 +148,39 @@ Graph_is_adjacent(Graph_T graph, vertex vertex1, vertex vertex2)
   Require(vertex1 < graph->number_of_vertices);
   Require(vertex2 < graph->number_of_vertices);
 
-  edge_t* p_ignored__;
-  edge_data data;
+  edge_t* p_ignored;
+  edge_data_t data;
 
   data.vertex_number = vertex2;
 
-  return List_find_key(graph->edge_list[vertex1], __equal_vertex,
-                       (Object_T)&data, &p_ignored__);
+  return List_find_key(graph->edge_list[vertex1], equal_vertex_,
+                       (Object_T)&data, &p_ignored);
 }
 
 void
-Graph_size(Graph_T graph, size_t* p_vertex_cnt__, size_t* p_edge_cnt__)
+Graph_size(Graph_T graph, size_t* p_vertex_cnt_out, size_t* p_edge_cnt_out)
 {
-  *p_vertex_cnt__ = graph->number_of_vertices;
+  *p_vertex_cnt_out = graph->number_of_vertices;
 
   size_t edges = 0;
   for (size_t i = 0; i < graph->number_of_vertices; ++i) {
     edges += List_length(graph->edge_list[i] );
   }
 
-  if (graph->type == UNDIRECTED) {
+  if (graph->type == GRAPH_UNDIRECTED) {
     edges /= 2;
   }
 
-  *p_edge_cnt__ = edges;
+  *p_edge_cnt_out = edges;
 }
 
 edge_t*
 Graph_edge_iterator(Graph_T graph, vertex vertex_number,
-                    edge_t* p_last_return__)
+                    edge_t* p_last_return)
 {
   Require(vertex_number < graph->number_of_vertices);
 
-  return List_iterator(graph->edge_list[vertex_number], p_last_return__);
+  return List_iterator(graph->edge_list[vertex_number], p_last_return);
 }
 
 void
@@ -192,7 +195,7 @@ Graph_destroy(Graph_T* p_graph, free_data_FN free_data_fn)
 
 /* FREE is a macro and has no address. Edges are allocated with ALLOC. */
 static void
-__free_edge(void* p_edge)
+free_edge_(void* p_edge)
 {
   FREE(p_edge);
 }
@@ -200,5 +203,5 @@ __free_edge(void* p_edge)
 void
 Graph_free(Graph_T* p_graph)
 {
-  Graph_destroy(p_graph, __free_edge);
+  Graph_destroy(p_graph, free_edge_);
 }

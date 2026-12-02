@@ -28,12 +28,12 @@ struct matrix_node {
 typedef enum { CREATE_HEADER, FIND_HEADER } oper_type_et;
 
 static void
-__allocate_matrix_node(Matrix_T* p_matrix, int row, int col, Object_T data)
+allocate_matrix_node_(int row, int col, Object_T data, Matrix_T* p_matrix_out)
 {
   Matrix_T matrix;
   NEW(matrix);
 
-  *p_matrix = matrix;
+  *p_matrix_out = matrix;
 
   ROW(matrix) = row;
   COL(matrix) = col;
@@ -46,14 +46,14 @@ __allocate_matrix_node(Matrix_T* p_matrix, int row, int col, Object_T data)
 }
 
 static void
-__free_matrix_node(mnode_t** pp_mnode)
+free_matrix_node_(mnode_t** pp_mnode)
 {
   FREE(pp_mnode);
 }
 
 /* Find the existing column node <= col. */
 static Matrix_T
-__get_previous_column(Matrix_T* p_matrix_head, int col)
+get_previous_column_(Matrix_T* p_matrix_head, int col)
 {
   mnode_t* p_node;
 
@@ -64,7 +64,7 @@ __get_previous_column(Matrix_T* p_matrix_head, int col)
 }
 
 static Matrix_T
-__get_previous_row(Matrix_T* p_matrix_head, int row)
+get_previous_row_(Matrix_T* p_matrix_head, int row)
 {
   mnode_t* p_node;
 
@@ -81,22 +81,22 @@ __get_previous_row(Matrix_T* p_matrix_head, int row)
  * header, add it to the linked list of headers, and return that new node.
  */
 static bool
-__find_col_head(oper_type_et header_oper, Matrix_T* p_matrix, int col, mnode_t** pp_headernode__)
+find_col_head_(oper_type_et header_oper, Matrix_T* p_matrix, int col, mnode_t** pp_headernode_out)
 {
   Matrix_T header;
-  header = __get_previous_column(p_matrix, col);
+  header = get_previous_column_(p_matrix, col);
 
   if (COL(header) == col) {
-    *pp_headernode__ = header;
+    *pp_headernode_out = header;
     return true;
 
   } else if (header_oper == FIND_HEADER) {
-    *pp_headernode__ = NULL;
+    *pp_headernode_out = NULL;
     return false;
 
   } else { /* Create header. */
     Matrix_T newhead;
-    __allocate_matrix_node(&newhead, -1, col, NULL);
+    allocate_matrix_node_(-1, col, NULL, &newhead);
 
     NEXTCOL(newhead) = NEXTCOL(header);
 
@@ -106,7 +106,7 @@ __find_col_head(oper_type_et header_oper, Matrix_T* p_matrix, int col, mnode_t**
 
     PREVCOL(newhead) = header;
     NEXTCOL(header) = newhead;
-    *pp_headernode__ = newhead;
+    *pp_headernode_out = newhead;
 
     return true;
   }
@@ -117,27 +117,27 @@ __find_col_head(oper_type_et header_oper, Matrix_T* p_matrix, int col, mnode_t**
 
 /*
  * Find a specific row header node. If it doesn't exist, optionally create it
- * depending on `header_oper`. If `header_oper` is FIND_HEADER, return ERROR if
+ * depending on `header_oper`. If `header_oper` is FIND_HEADER, return false if
  * it doesn't exist. If `header_oper` is CREATE_HEADER, create the header, add
  * it to the linked list of headers, and return that new node.
  */
 static bool
-__find_row_head(oper_type_et header_oper, Matrix_T* p_matrix, int row, mnode_t** pp_headernode__)
+find_row_head_(oper_type_et header_oper, Matrix_T* p_matrix, int row, mnode_t** pp_headernode_out)
 {
   Matrix_T header;
-  header = __get_previous_row(p_matrix, row);
+  header = get_previous_row_(p_matrix, row);
 
   if (ROW(header) == row) {
-    *pp_headernode__ = header;
+    *pp_headernode_out = header;
     return true;
 
   } else if (header_oper == FIND_HEADER) {
-    *pp_headernode__ = NULL;
-    return ERROR;
+    *pp_headernode_out = NULL;
+    return false;
 
   } else { /* Create header. */
     Matrix_T newhead;
-    __allocate_matrix_node(&newhead, row, -1, NULL);
+    allocate_matrix_node_(row, -1, NULL, &newhead);
 
     NEXTROW(newhead) = NEXTROW(header);
     if (NEXTROW(header) != NULL)
@@ -145,7 +145,7 @@ __find_row_head(oper_type_et header_oper, Matrix_T* p_matrix, int row, mnode_t**
 
     PREVROW(newhead) = header;
     NEXTROW(header) = newhead;
-    *pp_headernode__ = newhead;
+    *pp_headernode_out = newhead;
 
     return true;
   }
@@ -159,7 +159,7 @@ Matrix_T
 Matrix_new()
 {
   Matrix_T new_matrix;
-  __allocate_matrix_node(&new_matrix, -1, -1, NULL);
+  allocate_matrix_node_(-1, -1, NULL, &new_matrix);
 
   return new_matrix;
 }
@@ -174,27 +174,27 @@ Matrix_put(Matrix_T* p_matrix, int row, int col, Object_T value)
   Matrix_T colprev, rowprev;
   Matrix_T newnode;
 
-  __allocate_matrix_node(&newnode, row, col, value);
+  allocate_matrix_node_(row, col, value, &newnode);
 
   // *INDENT-OFF*
   TRY
-    __find_col_head(CREATE_HEADER, p_matrix, col, &colheader);
-    __find_row_head(CREATE_HEADER, p_matrix, row, &rowheader);
+    find_col_head_(CREATE_HEADER, p_matrix, col, &colheader);
+    find_row_head_(CREATE_HEADER, p_matrix, row, &rowheader);
 
   CATCH(Memory_Failed)
     Log_error("Memory allocation failed. Can't put matrix node.");
-    __free_matrix_node(&newnode);
+    free_matrix_node_(&newnode);
     RETHROW;
 
   END_TRY;
   // *INDENT-ON*
 
   /*Insert in column list. */
-  colprev = __get_previous_column(&rowheader, col);
+  colprev = get_previous_column_(&rowheader, col);
 
   if (COL(colprev) == col) {
      DATA(colprev) = value;
-     __free_matrix_node(&newnode);
+     free_matrix_node_(&newnode);
 
      return;
   }
@@ -207,7 +207,7 @@ Matrix_put(Matrix_T* p_matrix, int row, int col, Object_T value)
   NEXTCOL(colprev) = newnode;
 
   /* Insert in row list. */
-  rowprev = __get_previous_row(&colheader, row);
+  rowprev = get_previous_row_(&colheader, row);
 
   NEXTROW(newnode) = NEXTROW(rowprev);
   if (NEXTROW(newnode) != NULL) {
@@ -219,7 +219,7 @@ Matrix_put(Matrix_T* p_matrix, int row, int col, Object_T value)
 }
 
 bool
-Matrix_get(Matrix_T* p_matrix, int row, int col, Object_T* p_value__)
+Matrix_get(Matrix_T* p_matrix, int row, int col, Object_T* p_value_out)
 {
   Require(row >= 0);
   Require(col >= 0);
@@ -227,16 +227,16 @@ Matrix_get(Matrix_T* p_matrix, int row, int col, Object_T* p_value__)
   Matrix_T colheader;
   Matrix_T rowprev;
 
-  if (!__find_col_head(FIND_HEADER, p_matrix, col, &colheader)) {
+  if (!find_col_head_(FIND_HEADER, p_matrix, col, &colheader)) {
     return false;
   }
 
-  rowprev = __get_previous_row(&colheader, row);
+  rowprev = get_previous_row_(&colheader, row);
 
   if (ROW(rowprev) != row)
     return false;
 
-  *p_value__ = DATA(rowprev);
+  *p_value_out = DATA(rowprev);
   return true;
 }
 
@@ -249,11 +249,11 @@ Matrix_clear(Matrix_T* p_matrix, int row, int col)
   mnode_t* element;
   mnode_t* colheader;
 
-  if (!__find_col_head(FIND_HEADER, p_matrix, col, &colheader)) {
+  if (!find_col_head_(FIND_HEADER, p_matrix, col, &colheader)) {
     return false;
   }
 
-  element = __get_previous_row(&colheader, row);
+  element = get_previous_row_(&colheader, row);
   if (ROW(element) != row)
     return false;
 
@@ -265,7 +265,7 @@ Matrix_clear(Matrix_T* p_matrix, int row, int col)
   if (NEXTCOL(element) != NULL)
     PREVCOL(NEXTCOL(element)) = PREVCOL(element);
 
-  __free_matrix_node(&element);
+  free_matrix_node_(&element);
 
   return true;
 }

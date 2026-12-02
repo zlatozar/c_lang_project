@@ -23,25 +23,25 @@ struct queue {
 #define REAR(p_queue)  ((p_queue)->rear)
 
 static void
-allocate_node(node_t** pp_node, Object_T data)
+allocate_node_(Object_T data, node_t** pp_node_out)
 {
   node_t* p_node;
   NEW(p_node);
 
-  *pp_node = p_node;
+  *pp_node_out = p_node;
 
   p_node->datapointer = data;
   p_node->next = NULL;
 }
 
 static node_t*
-iterator(node_t* p_node, node_t* last_return)
+iterator_(node_t* p_node, node_t* last_return)
 {
   return (last_return == NULL) ? p_node : NEXT(last_return);
 }
 
 static void
-free_node(node_t** pp_node)
+free_node_(node_t** pp_node)
 {
   FREE(*pp_node);
 }
@@ -73,7 +73,7 @@ Queue_add(Queue_T queue, Object_T data)
   Require(queue);
 
   node_t* new_node;
-  allocate_node(&new_node, data);
+  allocate_node_(data, &new_node);
 
   if (Queue_is_empty(queue)) {
     FRONT(queue) = REAR(queue) = new_node;
@@ -85,7 +85,7 @@ Queue_add(Queue_T queue, Object_T data)
 }
 
 bool
-Queue_remove(Queue_T queue, Object_T* p_data)
+Queue_remove(Queue_T queue, Object_T* p_data_out)
 {
   Require(queue);
 
@@ -93,7 +93,7 @@ Queue_remove(Queue_T queue, Object_T* p_data)
   { return false; }
 
   node_t* front_node = FRONT(queue);
-  *p_data = DATA(front_node);
+  *p_data_out = DATA(front_node);
 
   if (REAR(queue) == FRONT(queue)) {
     REAR(queue) = FRONT(queue) = NULL;
@@ -102,7 +102,7 @@ Queue_remove(Queue_T queue, Object_T* p_data)
     FRONT(queue) = NEXT(front_node);
   }
 
-  free_node(&front_node);
+  free_node_(&front_node);
   return true;
 }
 
@@ -112,7 +112,7 @@ Queue_length(Queue_T queue)
   size_t accum = 0;
   node_t* curr_node = NULL;
 
-  while ((curr_node = iterator(FRONT(queue), curr_node)) != NULL)
+  while ((curr_node = iterator_(FRONT(queue), curr_node)) != NULL)
   { ++accum; }
 
   return accum;
@@ -127,17 +127,13 @@ Queue_destroy(Queue_T queue, free_data_FN free_data_fn)
 {
   Require(queue);
 
-  if (Queue_is_empty(queue)) {
-    return;
-  }
-
-  Object_T stale_out;
-  while (Queue_remove(queue, &stale_out)) {
+  Object_T stale;
+  while (Queue_remove(queue, &stale)) {
     if (free_data_fn == NULL) {
-      FREE(stale_out);
+      FREE(stale);
 
     } else {
-      free_data_fn(stale_out);
+      free_data_fn(stale);
     }
   }
 

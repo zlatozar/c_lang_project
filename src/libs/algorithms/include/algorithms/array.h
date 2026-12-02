@@ -9,7 +9,7 @@
 extern "C" {
 #endif        /* __cplusplus */
 
-void minmax(int numlist[], int n, int* p_min_, int* p_max_);
+void Array_minmax(int numlist[], int n, int* p_min_out, int* p_max_out);
 
 #ifdef __cplusplus
 }

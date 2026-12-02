@@ -8,7 +8,7 @@
 #if !defined(LANG_ATOM_H)
 #define LANG_ATOM_H
 
-#include <stddef.h>
+#include <stddef.h> /* size_t */
 
 extern const char*  Atom_new   (const char* str, size_t len);
 extern const char*  Atom_string(const char* str);

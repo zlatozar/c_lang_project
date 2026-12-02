@@ -50,11 +50,11 @@ extern doublenode_t* DoubleList_nth(DoubleList_T list, int idx);
 
 /**
  * Delete the first node in `*p_list` and return pointer to deleted DATA in
- * `p_data__` if operation succeed otherwise `false`. It is checked runtime error
+ * `p_data_out` if operation succeed otherwise `false`. It is checked runtime error
  * if given list is empty. Client should take care to free memory of the
  * returned data.
  */
-extern bool DoubleList_delete_head(DoubleList_T* p_list, Object_T* p_data__);
+extern bool DoubleList_delete_head(DoubleList_T* p_list, Object_T* p_data_out);
 
 /**
  * Call `apply_fn` with the DATA field of each node in `List_T`.
@@ -63,11 +63,11 @@ extern bool DoubleList_delete_head(DoubleList_T* p_list, Object_T* p_data__);
 extern bool DoubleList_traverse(DoubleList_T list, bool (*apply_fn)(Object_T));
 
 /**
- * Extract the range of nodes `p_start` -- `p_end` including from given double
- * list. `p_start` points to the first element of the double linked list so it
+ * Extract the range of nodes `*pp_start` -- `*pp_end` including from given double
+ * list. `*pp_start` points to the first element of the double linked list so it
  * presents a double linked list.
  */
-extern void DoubleList_cut(DoubleList_T* p_list, doublenode_t** p_start, doublenode_t** p_end);
+extern void DoubleList_cut(DoubleList_T* p_list, doublenode_t** pp_start, doublenode_t** pp_end);
 
 /**
  * Take `p_source` and put it after `p_target` pointer. Assumes `p_source` is

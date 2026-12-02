@@ -37,9 +37,9 @@
 #endif
 
 /* Forward declaration */
-char* time_now(void);
+char* Log_time_now(void);
 
-#define __FILE    strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__
+#define LOG_FILE_NAME    strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__
 
 #ifdef LOG_COLOR
 #  define LOG_FMT     "%s | %-16s | %-15s | %s:%d | "
@@ -58,52 +58,52 @@ char* time_now(void);
 /* __________________________________________________________________________ */
 /*                                                                Categories  */
 
-#define _log_debug(msg, ...) do {                                   \
+#define Log__debug(msg, ...) do {                                   \
     if (LOG_LEVEL >= DEBUG_LEVEL)                                   \
       fprintf(stdout, LOG_FMT msg "%s",                             \
-              time_now(), DEBUG_TAG,                                \
-              __FILE, __func__, __LINE__, __VA_ARGS__); } while (0)
+              Log_time_now(), DEBUG_TAG,                            \
+              LOG_FILE_NAME, __func__, __LINE__, __VA_ARGS__); } while (0)
 
 #define Log_debug(...) do {                      \
     if (LOG_LEVEL >= DEBUG_LEVEL)                \
-      _log_debug(__VA_ARGS__, "\n"); } while (0)
+      Log__debug(__VA_ARGS__, "\n"); } while (0)
 
-#define _log_error(msg, ...) do {                                   \
+#define Log__error(msg, ...) do {                                   \
     if (LOG_LEVEL >= ERROR_LEVEL)                                   \
       fprintf(stderr, LOG_FMT msg "%s",                             \
-              time_now(), ERROR_TAG,                                \
-              __FILE, __func__, __LINE__, __VA_ARGS__); } while (0)
+              Log_time_now(), ERROR_TAG,                            \
+              LOG_FILE_NAME, __func__, __LINE__, __VA_ARGS__); } while (0)
 
 #define Log_error(...) do {                       \
     if (LOG_LEVEL >= ERROR_LEVEL)                 \
-      _log_error(__VA_ARGS__, "\n"); } while (0)
+      Log__error(__VA_ARGS__, "\n"); } while (0)
 
 
 #define Log_error_if(condition, ...) do {          \
     if (condition)                                 \
       if (LOG_LEVEL >= ERROR_LEVEL)                \
-        _log_error(__VA_ARGS__, "\n"); } while (0)
+        Log__error(__VA_ARGS__, "\n"); } while (0)
 
 
-#define _log_warn(msg, ...) do {                                    \
+#define Log__warn(msg, ...) do {                                    \
     if (LOG_LEVEL >= WARN_LEVEL)                                    \
       fprintf(stdout, LOG_FMT msg "%s",                             \
-              time_now(), WARN_TAG,                                 \
-              __FILE, __func__, __LINE__, __VA_ARGS__); } while (0)
+              Log_time_now(), WARN_TAG,                             \
+              LOG_FILE_NAME, __func__, __LINE__, __VA_ARGS__); } while (0)
 
 #define Log_warn(...) do {                      \
     if (LOG_LEVEL >= WARN_LEVEL)                \
-      _log_warn(__VA_ARGS__, "\n"); } while (0)
+      Log__warn(__VA_ARGS__, "\n"); } while (0)
 
-#define _log_info(msg, ...) do {                                    \
+#define Log__info(msg, ...) do {                                    \
     if (LOG_LEVEL >= INFO_LEVEL)                                    \
       fprintf(stdout, LOG_FMT msg "%s",                             \
-              time_now(), INFO_TAG,                                 \
-              __FILE, __func__, __LINE__, __VA_ARGS__); } while (0)
+              Log_time_now(), INFO_TAG,                             \
+              LOG_FILE_NAME, __func__, __LINE__, __VA_ARGS__); } while (0)
 
 #define Log_info(...) do {                      \
     if (LOG_LEVEL >= INFO_LEVEL)                \
-      _log_info(__VA_ARGS__, "\n"); } while (0)
+      Log__info(__VA_ARGS__, "\n"); } while (0)
 
 /* __________________________________________________________________________ */
 /*                                                             Debug session  */

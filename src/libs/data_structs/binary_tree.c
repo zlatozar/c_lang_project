@@ -20,12 +20,12 @@ struct tree_node {
  * Allocate a tree node and initialize the DATA field with data.
  */
 static void
-__allocate_tree_node(btnode_t** pp_btnode, Object_T data)
+allocate_tree_node_(Object_T data, btnode_t** pp_btnode_out)
 {
   btnode_t* newnode;
   NEW(newnode);
 
-  *pp_btnode = newnode;
+  *pp_btnode_out = newnode;
 
   DATA(newnode) = data;
   LEFT(newnode) = NULL;
@@ -33,7 +33,7 @@ __allocate_tree_node(btnode_t** pp_btnode, Object_T data)
 }
 
 static void
-__free_tree_node(btnode_t** pp_btnode)
+free_tree_node_(btnode_t** pp_btnode)
 {
   FREE(*pp_btnode);
 }
@@ -61,14 +61,14 @@ BinTree_make_root(BinTree_T* p_btree, Object_T data, BinTree_T left, BinTree_T r
     Require(0 && "Passed tree is not empty");
   }
 
-  __allocate_tree_node(p_btree, data);
+  allocate_tree_node_(data, p_btree);
 
   LEFT(*p_btree) = left;
   RIGHT(*p_btree) = right;
 }
 
 static bool
-__preorder_traverse(BinTree_T btree, bool (*apply_fn)(Object_T))
+preorder_traverse_(BinTree_T btree, bool (*apply_fn)(Object_T))
 {
   Require(apply_fn);
 
@@ -81,18 +81,18 @@ __preorder_traverse(BinTree_T btree, bool (*apply_fn)(Object_T))
   result = apply_fn(DATA(btree));
 
   if (result) {
-    result = __preorder_traverse(LEFT(btree), apply_fn);
+    result = preorder_traverse_(LEFT(btree), apply_fn);
   }
 
   if (result) {
-    result = __preorder_traverse(RIGHT(btree), apply_fn);
+    result = preorder_traverse_(RIGHT(btree), apply_fn);
   }
 
   return result;
 }
 
 static bool
-__inorder_traverse(BinTree_T btree, bool (*apply_fn)(Object_T))
+inorder_traverse_(BinTree_T btree, bool (*apply_fn)(Object_T))
 {
   Require(apply_fn);
 
@@ -101,7 +101,7 @@ __inorder_traverse(BinTree_T btree, bool (*apply_fn)(Object_T))
   if (BinTree_is_empty(btree))
   { return true; }
 
-  result = __inorder_traverse(LEFT(btree), apply_fn);
+  result = inorder_traverse_(LEFT(btree), apply_fn);
 
   /* Process data between. */
   if (result) {
@@ -109,14 +109,14 @@ __inorder_traverse(BinTree_T btree, bool (*apply_fn)(Object_T))
   }
 
   if (result) {
-    result = __inorder_traverse(RIGHT(btree), apply_fn);
+    result = inorder_traverse_(RIGHT(btree), apply_fn);
   }
 
   return result;
 }
 
 static bool
-__postorder_traverse(BinTree_T btree, bool (*apply_fn)(Object_T))
+postorder_traverse_(BinTree_T btree, bool (*apply_fn)(Object_T))
 {
   Require(apply_fn);
 
@@ -125,10 +125,10 @@ __postorder_traverse(BinTree_T btree, bool (*apply_fn)(Object_T))
   if (BinTree_is_empty(btree))
   { return true; }
 
-  result = __postorder_traverse(LEFT(btree), apply_fn);
+  result = postorder_traverse_(LEFT(btree), apply_fn);
 
   if (result) {
-    result = __postorder_traverse(RIGHT(btree), apply_fn);
+    result = postorder_traverse_(RIGHT(btree), apply_fn);
   }
 
   /* Process data at last. */
@@ -143,14 +143,14 @@ bool
 BinTree_traverse(BinTree_T btree, bool (*apply_fn)(Object_T), order_et order)
 {
   switch (order) {
-    case PRE_ORDER:
-      return __preorder_traverse(btree, apply_fn);
+    case BINTREE_PRE_ORDER:
+      return preorder_traverse_(btree, apply_fn);
 
-    case IN_ORDER:
-      return __inorder_traverse(btree, apply_fn);
+    case BINTREE_IN_ORDER:
+      return inorder_traverse_(btree, apply_fn);
 
-    case POST_ORDER:
-      return __postorder_traverse(btree, apply_fn);
+    case BINTREE_POST_ORDER:
+      return postorder_traverse_(btree, apply_fn);
 
     default:
       Require(0 && "Unknown traverse order.");
@@ -171,7 +171,7 @@ BinTree_destroy(BinTree_T* p_btree, free_data_FN free_data_fn)
       free_data_fn(DATA(*p_btree));
     }
 
-    __free_tree_node(p_btree);
+    free_tree_node_(p_btree);
   }
 }
 

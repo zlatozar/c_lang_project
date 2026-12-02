@@ -10,7 +10,7 @@
 
 /* Delete given `p_node` from `p_circlist`. */
 static void
-__delete_node(CircList_T* p_circlist, node_t* p_node)
+delete_node_(CircList_T* p_circlist, node_t* p_node)
 {
   if (p_node == NEXT(p_node)) {
     /* Delete the only node in the list. */
@@ -58,7 +58,7 @@ CircList_insert(CircList_T* p_circlist, Object_T data)
   Require(p_circlist);
 
   node_t* new_node;
-  List__allocate_node(&new_node, data);
+  List__allocate_node(data, &new_node);
 
   if (CircList_is_empty(*p_circlist)) {
     /* Point to itself - circular list with one element. */
@@ -80,15 +80,15 @@ CircList_append(CircList_T* p_circlist, Object_T data)
 }
 
 bool
-CircList_delete(CircList_T* p_circlist, Object_T* p_data__)
+CircList_delete(CircList_T* p_circlist, Object_T* p_data_out)
 {
   if (CircList_is_empty(*p_circlist)) {
     Log_debug("Can't delete from empty list.");
     return false;
   }
 
-  *p_data__ = DATA(NEXT(*p_circlist));
-  __delete_node(p_circlist, *p_circlist /* Fist node in practice. */);
+  *p_data_out = DATA(NEXT(*p_circlist));
+  delete_node_(p_circlist, *p_circlist /* Fist node in practice. */);
 
   return true;
 }
