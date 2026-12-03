@@ -43,7 +43,7 @@ main(void)
   Cat* cat = malloc(sizeof(Cat));
   Dog* dog = malloc(sizeof(Dog));
 
-  if (cat == NULL || dog == NULL) {
+  if (cat == nullptr || dog == nullptr) {
     free(cat);
     free(dog);
     return EXIT_FAILURE;

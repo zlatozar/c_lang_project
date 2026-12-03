@@ -58,7 +58,7 @@ Graph_new(size_t number_of_vertices, graph_type_et type)
   // *INDENT-ON*
 
   for (size_t i = 0; i < number_of_vertices; ++i) {
-    graph->edge_list[i] = List_new(); /* NULL in practice. */
+    graph->edge_list[i] = List_new(); /* nullptr in practice. */
   }
 
   return graph;

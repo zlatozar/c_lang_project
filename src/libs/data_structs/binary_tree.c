@@ -28,8 +28,8 @@ allocate_tree_node_(Object_T data, btnode_t** pp_btnode_out)
   *pp_btnode_out = newnode;
 
   DATA(newnode) = data;
-  LEFT(newnode) = NULL;
-  RIGHT(newnode) = NULL;
+  LEFT(newnode) = nullptr;
+  RIGHT(newnode) = nullptr;
 }
 
 static void
@@ -43,14 +43,14 @@ free_tree_node_(btnode_t** pp_btnode)
 BinTree_T
 BinTree_new(void)
 {
-  BinTree_T btree = NULL;
+  BinTree_T btree = nullptr;
   return btree;
 }
 
 bool
 BinTree_is_empty(BinTree_T btree)
 {
-  return btree == NULL;
+  return btree == nullptr;
 }
 
 /* Build like a LEGO. */
@@ -167,7 +167,7 @@ BinTree_destroy(BinTree_T* p_btree, free_data_FN free_data_fn)
     BinTree_destroy(&LEFT(*p_btree), free_data_fn);
     BinTree_destroy(&RIGHT(*p_btree), free_data_fn);
 
-    if (free_data_fn != NULL) {
+    if (free_data_fn != nullptr) {
       free_data_fn(DATA(*p_btree));
     }
 
@@ -178,5 +178,5 @@ BinTree_destroy(BinTree_T* p_btree, free_data_FN free_data_fn)
 void
 BinTree_free(BinTree_T* p_btree)
 {
-  BinTree_destroy(p_btree, NULL);
+  BinTree_destroy(p_btree, nullptr);
 }

@@ -59,7 +59,7 @@ find_(const void* ptr)
   Descriptor_T desc = htab[hash(ptr, htab)];
 
   while (desc && desc->ptr != ptr) {
-    desc = desc->link;  /* `link` pointer could be NULL. */
+    desc = desc->link;  /* `link` pointer could be nullptr. */
   }
 
   return desc;
@@ -77,8 +77,8 @@ dalloc_(const void* ptr, size_t size, const char* file, int line)
   if (nleft <= 0) {
     avail = malloc(NDESCRIPTORS * sizeof (*avail));
 
-    if (avail == NULL)
-    { return NULL; }
+    if (avail == nullptr)
+    { return nullptr; }
 
     nleft = NDESCRIPTORS;
   }
@@ -88,7 +88,7 @@ dalloc_(const void* ptr, size_t size, const char* file, int line)
   avail->file = file;
   avail->line = line;
 
-  avail->free = avail->link = NULL;
+  avail->free = avail->link = nullptr;
 
   nleft--;
 
@@ -117,7 +117,7 @@ Memory_alloc(size_t nbytes, const char* file, int line)
       /* Cast to make possible pointer arithmetic. */
       ptr = (char*)desc->ptr + desc->size;
 
-      if ((desc = dalloc_(ptr, nbytes, file, line)) != NULL) {
+      if ((desc = dalloc_(ptr, nbytes, file, line)) != nullptr) {
         unsigned h = hash(ptr, htab);
         desc->link = htab[h];
         htab[h] = desc;
@@ -126,7 +126,7 @@ Memory_alloc(size_t nbytes, const char* file, int line)
 
       } else {
 
-        if (file == NULL)
+        if (file == nullptr)
         { THROW(Memory_Failed); }
         else
         { Except_throw(&Memory_Failed, file, line); }
@@ -135,17 +135,17 @@ Memory_alloc(size_t nbytes, const char* file, int line)
 
     /* If no suitable chunk was found in the `freelist` circle. */
     if (desc == &freelist) {
-      Descriptor_T new_desc = NULL;
+      Descriptor_T new_desc = nullptr;
 
-      if ((ptr = malloc(nbytes + NALLOC)) == NULL
-          || (new_desc = dalloc_(ptr, nbytes + NALLOC, __FILE__, __LINE__)) == NULL) {
+      if ((ptr = malloc(nbytes + NALLOC)) == nullptr
+          || (new_desc = dalloc_(ptr, nbytes + NALLOC, __FILE__, __LINE__)) == nullptr) {
 
-        if (ptr != NULL) {
+        if (ptr != nullptr) {
           free(ptr);
-          ptr = NULL;
+          ptr = nullptr;
         }
 
-        if (file == NULL)
+        if (file == nullptr)
         { THROW(Memory_Failed); }
         else
         { Except_throw(&Memory_Failed, file, line); }
@@ -160,7 +160,7 @@ Memory_alloc(size_t nbytes, const char* file, int line)
 
   /* Assume impossible. */
   Assert(0);
-  return NULL;
+  return nullptr;
 }
 
 void*
@@ -181,10 +181,10 @@ Memory_resize(void* ptr, size_t nbytes, const char* file, int line)
   Require(ptr);
   Require(nbytes > 0 && nbytes <= PTRDIFF_MAX);
 
-  Descriptor_T desc = NULL;
+  Descriptor_T desc = nullptr;
 
   if (((unsigned long)ptr) % (sizeof (union align)) != 0
-      || (desc = find_(ptr)) == NULL || desc->free) {
+      || (desc = find_(ptr)) == nullptr || desc->free) {
 
     Except_throw(&Assert_Failed, file, line);
   }
@@ -204,10 +204,10 @@ void
 Memory_free(void* ptr, const char* file, int line) /* cppcheck-suppress constParameterPointer */
 {
   if (ptr) {
-    Descriptor_T desc = NULL;
+    Descriptor_T desc = nullptr;
 
     if (((unsigned long)ptr) % (sizeof (union align)) != 0
-        || (desc = find_(ptr)) == NULL || desc->free) {
+        || (desc = find_(ptr)) == nullptr || desc->free) {
 
       Except_throw(&Assert_Failed, file, line);
     }

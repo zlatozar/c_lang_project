@@ -79,7 +79,7 @@ Stack_pop(Stack_T stack, Object_T* p_data_out)
     return false;
   }
 
-  /* Next push will override poped data. */
+  /* Next push will override `pop`ed data. */
   stack->top--;
   *p_data_out = *stack->top;
   return true;
@@ -104,7 +104,7 @@ Stack_destroy(Stack_T stack, free_data_FN free_data_fn)
 
     Object_T stale;
     while (Stack_pop(stack, &stale)) {
-      if (free_data_fn == NULL) {
+      if (free_data_fn == nullptr) {
         FREE(stale);
 
       } else {
@@ -121,5 +121,5 @@ Stack_destroy(Stack_T stack, free_data_FN free_data_fn)
 void
 Stack_free(Stack_T stack)
 {
-  Stack_destroy(stack, NULL);
+  Stack_destroy(stack, nullptr);
 }

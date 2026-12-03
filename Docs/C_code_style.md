@@ -31,7 +31,7 @@ Here are listed most obvious and important general rules. Please check them
 carefully before you continue with other chapters.
 
 - Never have more than `100` characters per line
-- Write to the most modern standard you can. `c11` is current
+- Write to the most modern standard you can. `c23` is current
 - Do not use **tabs**, use **spaces** instead
 - Use `2` spaces per indent level
 - Use `1` space between keyword and opening bracket
@@ -79,7 +79,7 @@ func_name(5, 4);        /* OK */
 func_name(4,3);         /* Wrong */
 ```
 
-- Do not initialize `static` and `global` variables to `0` (or `NULL`), let compiler do it for you
+- Do not initialize `static` and `global` variables to `0` (or `nullptr`), let compiler do it for you
 ```c
 static int32_t a;       /* OK */
 static int32_t b = 4;   /* OK */
@@ -194,8 +194,7 @@ and that you need the additional value space.
 uint8_t status;
 status = 0;
 
-/* OK */
-#include <stdbool.h>
+/* OK, `bool` is a keyword since C23 */
 bool status = true;
 ```
 Integer exact types defined in _most_ `<stdint.h>`:
@@ -212,14 +211,14 @@ Integer exact types defined in _most_ `<stdint.h>`:
     long long           int64_t   64    Signed  -9,223,372,036,854,775,808 .. 9,223,372,036,854,775,807
 ```
 - Never compare against `true`, eg. `if (check_func() == 1)`, use `if (check_func()) { ... }`
-- Always compare pointers against `NULL` value
+- Always compare pointers against `nullptr` value
 ```c
 void* ptr;
 
 /* ... */
 
-/* OK, compare against NULL */
-if (ptr == NULL || ptr != NULL) {
+/* OK, compare against nullptr */
+if (ptr == nullptr || ptr != nullptr) {
 
 }
 
@@ -314,7 +313,7 @@ my_func(size_t size)
   int32_t* arr;
   arr = malloc(sizeof(*arr) * n); /* OK, Allocate memory */
   arr = malloc(sizeof *arr * n);  /* Wrong, brackets for sizeof operator are missing */
-  if (arr == NULL) {
+  if (arr == nullptr) {
     /* FAIL, no memory */
   }
 
@@ -563,7 +562,7 @@ int foo_impl(struct foo_args args) {
 
 int main(void) {
     int result = foo(.arg2 = "Hello!");   // !!
-    /* In the call above, arg1 is 0 and arg3 is NULL */
+    /* In the call above, arg1 is 0 and arg3 is nullptr */
     return result;
 }
 ```
@@ -740,7 +739,7 @@ extern List_T List_new(void);
 extern void List_free(List_T* p_list);
 
 /* If needed only. */
-#define EMPTY_LIST_NODE { .datapointer = NULL, .next = NULL }
+#define EMPTY_LIST_NODE { .datapointer = nullptr, .next = nullptr }
 ```
 
 - Enums `typedef` declarations ends with `_et`.
@@ -1063,7 +1062,7 @@ int32_t x = 5 * (3) + (4);  /* It is evaluated to this, final result = 19 which 
     /* Do if XYZ defined */
 #else
     /* Do if XYZ not defined */
-#endif
+#endif  /* XYZ */
 ```
 
 - Do indent sub statements inside `#if` statement
@@ -1075,14 +1074,14 @@ int32_t x = 5 * (3) + (4);  /* It is evaluated to this, final result = 19 which 
     int i;
     long l;
     long double ld;
-#endif
+#endif  /* MAXALIGN */
 
 /* OK */
 #if !defined(DEBUG)
 #  define LOG_COLOR    0
 #else
 #  define LOG_COLOR    1
-#endif
+#endif  /* !DEBUG */
 
 ```
 
@@ -1180,13 +1179,13 @@ my_enum_t check_value(void)
 }
 ```
 
-- Use notation (\`NULL\` => `NULL`) for constants or numbers
+- Use notation (\`nullptr\` => `nullptr`) for constants or numbers
 ```c
 /**
  * Get data from input array
  *
  * @param[in]  in: Input data
- * @return     Pointer to output data on success, `NULL` otherwise
+ * @return     Pointer to output data on success, `nullptr` otherwise
  */
 const void* get_data(const void* in)
 {
@@ -1222,7 +1221,7 @@ const void* get_data(const void* in)
 Finding where things come from is always one of the main challenges when learning a codebase.
 ```c
 #include <limits.h>  /* INT_MAX      */
-#include <stddef.h>  /* NULL, size_t */
+#include <stddef.h>  /* size_t       */
 
 ```
 - Every file (*header* or *source*) must include license (opening comment includes single asterisk as this must be ignored by doxygen)
@@ -1244,7 +1243,9 @@ Finding where things come from is always one of the main challenges when learnin
 ```
 
 - Header file must include guard `#ifndef`
-- Always comment `#endifs` of large conditional sections
+- Comment every `#endif` with the block it closes: the guard macro, or the condition
+  of its `#if` without `defined()`, e.g. `#endif  /* NDEBUG */`. Short blocks too, so
+  nobody has to judge which block is long enough
 - Header file must include `C++` check
 - Include external header files outside `C++` check
 - Header file must include only every other header file in order to compile
@@ -1258,11 +1259,12 @@ the header file in question, but must not include anything else.
 - Use `extern` for global module variables in header file, define them in source file later
 ```c
 /* file.h ... */
-#ifndef ...
+#if !defined(LIB_FILE_H)
+#define LIB_FILE_H
 
 extern int32_t my_variable; /* This is global variable declaration in header */
 
-#endif
+#endif  /* LIB_FILE_H */
 
 /* file.c ... */
 int32_t my_variable;        /* Actually defined in source */

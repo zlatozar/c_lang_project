@@ -18,7 +18,10 @@ TEST create_add_delete(void)
   Heap_delete(heap, 0, cmp_fn, &deleted);
 
   ASSERT_EQ(40, VALUE(deleted));
+  FREE(deleted);
 
+  Heap_destroy(&heap, free_elm_fn);
+  ASSERT_EQ(nullptr, heap);
   PASS();
 }
 

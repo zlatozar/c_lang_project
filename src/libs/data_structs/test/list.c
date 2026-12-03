@@ -115,10 +115,10 @@ TEST find_key_empty(void)
   NEW(key);
   key->value = 42;
 
-  node_t* match_node = NULL;
+  node_t* match_node = nullptr;
 
   ASSERT_FALSE(List_find_key(list, equal_fn, (Object_T)key, &match_node));
-  ASSERT_EQ(NULL, match_node);
+  ASSERT_EQ(nullptr, match_node);
 
   FREE(key);
 
@@ -139,10 +139,18 @@ TEST free_non_empty(void)
 {
   List_T list = List_new();
 
-  List_insert(&list, Test_elm(2));
-  List_insert(&list, Test_elm(1));
+  /* `List_free` frees only the nodes, so the test keeps the data. */
+  Object_T first = Test_elm(1);
+  Object_T second = Test_elm(2);
+
+  List_insert(&list, second);
+  List_insert(&list, first);
 
   List_free(&list);
+  ASSERT_EQ(0, List_length(list));
+
+  FREE(first);
+  FREE(second);
   PASS();
 }
 

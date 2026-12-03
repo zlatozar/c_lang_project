@@ -8,12 +8,20 @@
 #include <stddef.h>     /* size_t */
 #include "lang/extend.h"
 
+/**
+ * @brief Handle to a FIFO queue kept in a singly linked list.
+ *
+ * `Queue_add` puts data at the rear and `Queue_remove` takes it from the front, both
+ * in constant time. `Queue_destroy` and `Queue_free` free the queue itself, so do
+ * not use the handle after either call. Clients use the handle only through the
+ * `Queue_` functions.
+ */
 typedef struct queue*  Queue_T;
 
 /**
- * Initialize a list by setting the list pointer to NULL.
+ * Initialize a list by setting the list pointer to nullptr.
  */
-extern Queue_T Queue_new(void);
+[[nodiscard]] extern Queue_T Queue_new(void);
 
 /**
  * Return `true` if given queue is an empty queue, `false` otherwise.

@@ -48,11 +48,11 @@ Arena_new(void)
 {
   Arena_T arena = malloc(sizeof (*arena));
 
-  if (arena == NULL)
+  if (arena == nullptr)
   { THROW(Arena_NewFailed); }
 
-  arena->prev = NULL;
-  arena->limit = arena->avail = NULL;
+  arena->prev = nullptr;
+  arena->limit = arena->avail = nullptr;
 
   return arena;
 }
@@ -74,7 +74,7 @@ Arena_alloc(Arena_T arena, size_t nbytes, const char* file, int line)
     Arena_T ptr;
     char* limit;
 
-    if ((ptr = freechunks) != NULL) {
+    if ((ptr = freechunks) != nullptr) {
       freechunks = freechunks->prev;
       nfree--;
       limit = ptr->limit;
@@ -83,8 +83,8 @@ Arena_alloc(Arena_T arena, size_t nbytes, const char* file, int line)
       size_t m = sizeof (union header) + nbytes + 10 * 1024;
       ptr = malloc(m);
 
-      if (ptr == NULL) {
-        if (file == NULL)
+      if (ptr == nullptr) {
+        if (file == nullptr)
         { THROW(Arena_Failed); }
         else
         { Except_throw(&Arena_Failed, file, line); }
@@ -126,7 +126,7 @@ Arena_dispose(Arena_T* p_arena)
 
   Arena_free(*p_arena);
   free(*p_arena);
-  *p_arena = NULL;
+  *p_arena = nullptr;
 }
 
 void
@@ -150,6 +150,6 @@ Arena_free(Arena_T arena)
     *arena = tmp;
   }
 
-  Ensure(arena->limit == NULL);
-  Ensure(arena->avail == NULL);
+  Ensure(arena->limit == nullptr);
+  Ensure(arena->avail == nullptr);
 }

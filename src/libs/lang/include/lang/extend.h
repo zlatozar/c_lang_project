@@ -5,7 +5,6 @@
 #if !defined(LANG_EXTEND_H)
 #define LANG_EXTEND_H
 
-#include <stdbool.h> /* bool     */
 #include <limits.h>  /* CHAR_BIT */
 
 /**
@@ -77,6 +76,14 @@ typedef void print_data_FN(Object_T);
  */
 typedef enum { MEM_OK, MEM_ERROR } mem_status_et;
 
+/**
+ * @brief    Number of bits in an object of `type`, padding bits included.
+ *
+ * Like `sizeof`, it accepts a type or an expression. The result is a `size_t`.
+ *
+ * @param[in]  type: Type or expression to measure.
+ * @hideinitializer
+ */
 #define bitsizeof(type)  ((CHAR_BIT) * sizeof(type))
 
 #endif  /* LANG_EXTEND_H */

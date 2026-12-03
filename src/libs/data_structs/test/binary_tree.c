@@ -6,9 +6,10 @@
 TEST create_add_delete(void)
 {
   BinTree_T btree = BinTree_new();
-  BinTree_make_root(&btree, Test_elm(1), NULL, NULL);
+  BinTree_make_root(&btree, Test_elm(1), nullptr, nullptr);
 
-  BinTree_free(&btree);
+  BinTree_destroy(&btree, free_elm_fn);
+  ASSERT(BinTree_is_empty(btree));
   PASS();
 }
 

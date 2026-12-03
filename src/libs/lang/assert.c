@@ -8,27 +8,23 @@ const Except_T Invariant_Failed = { "Invariant failed" };
 
 /* NOTE: Parenthesis suppress macro expansion */
 
-void (Assert)(int exp)
+void (Assert)([[maybe_unused]] int exp)
 {
-  (void)exp;  /* unused when NDEBUG removes the check */
   /* Invoke macro. */
   Assert(exp);
 }
 
-void (Require)(int exp)
+void (Require)([[maybe_unused]] int exp)
 {
-  (void)exp;  /* unused when NDEBUG removes the check */
   Require(exp);
 }
 
-void (Ensure)(int exp)
+void (Ensure)([[maybe_unused]] int exp)
 {
-  (void)exp;  /* unused when NDEBUG removes the check */
   Ensure(exp);
 }
 
-void (Invariant)(int exp)
+void (Invariant)([[maybe_unused]] int exp)
 {
-  (void)exp;  /* unused when NDEBUG removes the check */
   Invariant(exp);
 }

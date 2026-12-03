@@ -7,14 +7,14 @@
 List_T
 List_new(void)
 {
-  List_T list = NULL;
+  List_T list = nullptr;
   return list;
 }
 
 bool
 List_is_empty(List_T list)
 {
-  return list == NULL;
+  return list == nullptr;
 }
 
 void
@@ -40,7 +40,7 @@ List_append(List_T* p_list, Object_T data)
 
   } else {
     node_t* iter_node;
-    for (iter_node = *p_list; NEXT(iter_node) != NULL; ) {
+    for (iter_node = *p_list; NEXT(iter_node) != nullptr; ) {
       iter_node = NEXT(iter_node);
     }
 
@@ -57,13 +57,13 @@ List_delete_node(List_T* p_list, node_t* p_node)
 
   } else {
     node_t* iter_node;
-    for (iter_node = *p_list; iter_node != NULL && NEXT(iter_node) != p_node; ) {
+    for (iter_node = *p_list; iter_node != nullptr && NEXT(iter_node) != p_node; ) {
       iter_node = NEXT(iter_node);
     }
 
     /* `p_node` is not in the list. */
     Ensure(iter_node);
-    if (iter_node == NULL) {
+    if (iter_node == nullptr) {
       return;
     }
 
@@ -109,14 +109,14 @@ List_traverse(List_T list, bool (*apply_fn)(Object_T))
 List_T
 List_iterator(List_T list, const node_t* last_return)
 {
-  return (last_return == NULL) ? list : NEXT(last_return);
+  return (last_return == nullptr) ? list : NEXT(last_return);
 }
 
 size_t
 List_length(List_T list)
 {
   size_t n;
-  for (n = 0; list != NULL; list = NEXT(list))
+  for (n = 0; list != nullptr; list = NEXT(list))
   { n++; }
 
   return n;
@@ -126,12 +126,12 @@ List_length(List_T list)
 bool
 List_find_key(List_T list, equal_data_FN equal_fn, Object_T key, node_t** pp_keynode_out)
 {
-  /* An empty list is NULL and has no match. */
+  /* An empty list is nullptr and has no match. */
   Require(equal_fn);
   Require(key);
 
-  node_t* p_curr = NULL;
-  while ((p_curr = List_iterator(list, p_curr)) != NULL) {
+  node_t* p_curr = nullptr;
+  while ((p_curr = List_iterator(list, p_curr)) != nullptr) {
 
     if (equal_fn(key, DATA(p_curr))) {
       *pp_keynode_out = p_curr;
@@ -144,8 +144,8 @@ List_find_key(List_T list, equal_data_FN equal_fn, Object_T key, node_t** pp_key
 void
 List_print(List_T list, print_data_FN print_data_fn)
 {
-  node_t* curr_node = NULL;
-  while ((curr_node = List_iterator(list, curr_node)) != NULL) {
+  node_t* curr_node = nullptr;
+  while ((curr_node = List_iterator(list, curr_node)) != nullptr) {
     print_data_fn(DATA(curr_node));
   }
 }
@@ -157,10 +157,10 @@ List_destroy(List_T* p_list, free_data_FN free_data_fn)
 
   /* First iteration will initialize it. */
   List_T next_tmp;
-  for ( ; *p_list != NULL; *p_list = next_tmp) {
+  for ( ; *p_list != nullptr; *p_list = next_tmp) {
     next_tmp = NEXT(*p_list);
 
-    if (free_data_fn != NULL) {
+    if (free_data_fn != nullptr) {
       free_data_fn(DATA(*p_list));
     }
 
@@ -171,5 +171,5 @@ List_destroy(List_T* p_list, free_data_FN free_data_fn)
 void
 List_free(List_T* p_list)
 {
-  List_destroy(p_list, NULL);
+  List_destroy(p_list, nullptr);
 }

@@ -5,14 +5,13 @@
 #if !defined(DATA_STRUCTS_LIST_H)
 #define DATA_STRUCTS_LIST_H
 
-#include <stdbool.h>    /* bool   */
 #include <stddef.h>     /* size_t */
 #include "list_rep.h"
 
 /**
  * @brief    Create a new list.
  */
-extern List_T List_new(void);
+[[nodiscard]] extern List_T List_new(void);
 
 /**
  * Return `true` if given list is an empty list, `false` otherwise.
@@ -54,8 +53,8 @@ extern bool List_traverse(List_T list, bool (*apply_fn)(Object_T));
 /**
  * @brief    Return each item of list in turn.
  *
- * Return NULL after the last item has been returned. `lastreturn` is the
- * value that was returned last. Note that if `lastreturn` is NULL, start
+ * Return nullptr after the last item has been returned. `lastreturn` is the
+ * value that was returned last. Note that if `lastreturn` is nullptr, start
  * at the beginning of the given list.
  */
 extern List_T List_iterator(List_T list, const node_t* last_return);

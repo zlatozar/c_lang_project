@@ -8,15 +8,29 @@
 #include <stddef.h>      /* size_t */
 #include "lang/extend.h"
 
-/* Particular node from the double linked list. */
+/**
+ * @brief Node of a doubly linked list.
+ *
+ * Each node holds one data pointer and links to the next and the previous node. The
+ * fields are private to `double_list.c`, so clients only pass node pointers around,
+ * for example the result of `DoubleList_nth` to `DoubleList_cut`.
+ */
 typedef struct double_node doublenode_t;
 
+/**
+ * @brief Handle to a doubly linked list: a pointer to any of its nodes.
+ *
+ * The node is not always the first one. `DoubleList_length`, `DoubleList_traverse`
+ * and `DoubleList_destroy` start at that node and go forward, so they do not see the
+ * nodes before it. An empty list is `nullptr`. Clients use the handle only through
+ * the `DoubleList_` functions.
+ */
 typedef doublenode_t* DoubleList_T;
 
 /**
  * @brief    Create a new double linked list.
  */
-extern DoubleList_T DoubleList_new(void);
+[[nodiscard]] extern DoubleList_T DoubleList_new(void);
 
 /**
  * Return `true` if given list is an empty list, `false` otherwise.
@@ -42,9 +56,15 @@ extern void DoubleList_append(DoubleList_T* p_list, Object_T data);
 extern size_t DoubleList_length(DoubleList_T list);
 
 /**
- * Return the number `idx` node of `circlist`. The first node is 1. Node that if
- * you want to get the last node, number should be -1. If there aren't enough
- * nodes in the list or it is empty, return NULL.
+ * @brief    Returns the node at position `idx` in `list`.
+ *
+ * A positive `idx` counts forward from the node `list` points to, which is 1. A
+ * negative `idx` counts back from the last node, which is -1, and can reach nodes
+ * before `list`. It is a checked runtime error for `idx` to be 0.
+ *
+ * @param[in]  list: The list. May be empty.
+ * @param[in]  idx: Position of the node, not 0.
+ * @return     The node, or `nullptr` if the list is empty or too short.
  */
 extern doublenode_t* DoubleList_nth(DoubleList_T list, int idx);
 

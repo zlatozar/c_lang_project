@@ -12,7 +12,7 @@ List__allocate_node(Object_T data, node_t** pp_node_out)
   *pp_node_out = p_node;
 
   DATA(p_node) = data;
-  NEXT(p_node) = NULL;
+  NEXT(p_node) = nullptr;
 }
 
 void

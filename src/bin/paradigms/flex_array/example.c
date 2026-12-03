@@ -30,8 +30,8 @@ Int_array_new(size_t size)
    */
   Int_TA new_arr = malloc(sizeof(*new_arr) + sizeof(int) * size);
 
-  if (new_arr == NULL) {
-    return NULL;
+  if (new_arr == nullptr) {
+    return nullptr;
   }
 
   new_arr->size = size;

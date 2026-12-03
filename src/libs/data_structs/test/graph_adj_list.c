@@ -14,7 +14,7 @@ TEST free_empty(void)
   ASSERT_EQ(0, edge_cnt);
 
   Graph_free(&graph);
-  ASSERT_EQ(NULL, graph);
+  ASSERT_EQ(nullptr, graph);
 
   PASS();
 }
@@ -46,7 +46,7 @@ TEST iterate_edges(void)
 
   ASSERT_FALSE(Graph_is_adjacent(graph, 1, 0));
 
-  edge_t* p_edge = Graph_edge_iterator(graph, 0, NULL);
+  edge_t* p_edge = Graph_edge_iterator(graph, 0, nullptr);
   ASSERT_EQ(1, ((edge_data_t*)DATA(p_edge))->vertex_number);
   ASSERT_EQ(7, ((edge_data_t*)DATA(p_edge))->weight);
 
@@ -54,7 +54,7 @@ TEST iterate_edges(void)
   ASSERT_EQ(3, ((edge_data_t*)DATA(p_edge))->vertex_number);
   ASSERT_EQ(5, ((edge_data_t*)DATA(p_edge))->weight);
 
-  ASSERT_EQ(NULL, Graph_edge_iterator(graph, 0, p_edge));
+  ASSERT_EQ(nullptr, Graph_edge_iterator(graph, 0, p_edge));
 
   Graph_free(&graph);
   PASS();

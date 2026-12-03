@@ -27,8 +27,8 @@ allocate_double_node_(Object_T data, doublenode_t** pp_node_out)
   *pp_node_out = p_node;
 
   DATA(p_node) = data;
-  NEXT(p_node) = NULL;
-  PREV(p_node) = NULL;
+  NEXT(p_node) = nullptr;
+  PREV(p_node) = nullptr;
 }
 
 static void
@@ -46,14 +46,14 @@ delete_double_node_(DoubleList_T* p_list, doublenode_t* p_node)
   prev = PREV(p_node);
   next = NEXT(p_node);
 
-  if (prev != NULL)
+  if (prev != nullptr)
   { NEXT(prev) = next; }
 
-  if (next != NULL)
+  if (next != nullptr)
   { PREV(next) = prev; }
 
   if (p_node == *p_list) {
-    if (next != NULL) {
+    if (next != nullptr) {
       *p_list = next;
 
     } else {
@@ -69,14 +69,14 @@ delete_double_node_(DoubleList_T* p_list, doublenode_t* p_node)
 DoubleList_T
 DoubleList_new(void)
 {
-  DoubleList_T list = NULL;
+  DoubleList_T list = nullptr;
   return list;
 }
 
 bool
 DoubleList_is_empty(DoubleList_T list)
 {
-  return list == NULL;
+  return list == nullptr;
 }
 
 void
@@ -88,8 +88,8 @@ DoubleList_insert(DoubleList_T* p_list, Object_T data)
   allocate_double_node_(data, &new_node);
 
   if (DoubleList_is_empty(*p_list)) {
-    PREV(new_node) = NULL;
-    NEXT(new_node) = NULL;
+    PREV(new_node) = nullptr;
+    NEXT(new_node) = nullptr;
 
   } else {
     NEXT(new_node) = *p_list;
@@ -97,7 +97,7 @@ DoubleList_insert(DoubleList_T* p_list, Object_T data)
 
     /* Is at the beginning or "somewhere" inside list. */
     PREV(*p_list) = new_node;
-    if (PREV(new_node) != NULL)
+    if (PREV(new_node) != nullptr)
     { NEXT(PREV(new_node)) = new_node; }
   }
 
@@ -115,7 +115,7 @@ DoubleList_append(DoubleList_T* p_list, Object_T data)
 
   } else {
     doublenode_t* last_node;
-    for (last_node = *p_list; NEXT(last_node) != NULL; ) {
+    for (last_node = *p_list; NEXT(last_node) != nullptr; ) {
       last_node = NEXT(last_node);
     }
 
@@ -128,7 +128,7 @@ size_t
 DoubleList_length(DoubleList_T list)
 {
   size_t n;
-  for (n = 0; list != NULL; list = NEXT(list))
+  for (n = 0; list != nullptr; list = NEXT(list))
   { n++; }
 
   return n;
@@ -140,14 +140,14 @@ DoubleList_nth(DoubleList_T list, int idx)
   Require(idx != 0);
 
   if (DoubleList_is_empty(list)) {
-    return NULL;
+    return nullptr;
   }
 
   int iter = 1;
   doublenode_t* nth = list;
 
   if (idx > 0) {
-    while (iter < idx && nth != NULL) {
+    while (iter < idx && nth != nullptr) {
       nth = NEXT(nth);
       ++iter;
     }
@@ -155,12 +155,12 @@ DoubleList_nth(DoubleList_T list, int idx)
   }
 
   /* For negative index we start from the end. */
-  while (NEXT(nth) != NULL) {
+  while (NEXT(nth) != nullptr) {
     nth = NEXT(nth);
   }
 
   iter = -1;
-  while (iter > idx && nth != NULL) {
+  while (iter > idx && nth != nullptr) {
     nth = PREV(nth);
     --iter;
   }
@@ -221,7 +221,7 @@ DoubleList_cut(DoubleList_T* p_list, doublenode_t** pp_start, doublenode_t** pp_
   if (*p_list == p_start)
   { *p_list = NEXT(p_end); }
 
-  PREV(p_start) = NEXT(p_end) = NULL;
+  PREV(p_start) = NEXT(p_end) = nullptr;
 }
 
 /* If `p_target` is the last node in a list then we splay two lists. */
@@ -244,14 +244,14 @@ DoubleList_paste(DoubleList_T* p_target, DoubleList_T* p_source)
     lastnode = DoubleList_nth(source, -1);
 
     NEXT(lastnode) = NEXT(target);
-    if (NEXT(target) != NULL)
+    if (NEXT(target) != nullptr)
     { PREV(NEXT(target)) = lastnode; }
 
     PREV(source) = target;
     NEXT(target) = source;
   }
 
-  *p_source = NULL;
+  *p_source = nullptr;
 }
 
 void
@@ -261,10 +261,10 @@ DoubleList_destroy(DoubleList_T* p_list, free_data_FN free_data_fn)
 
   /* First iteration will initialize it. */
   DoubleList_T next_tmp;
-  for ( ; *p_list != NULL; *p_list = next_tmp) {
+  for ( ; *p_list != nullptr; *p_list = next_tmp) {
     next_tmp = NEXT(*p_list);
 
-    if (free_data_fn != NULL) {
+    if (free_data_fn != nullptr) {
       free_data_fn(DATA(*p_list));
     }
 
@@ -275,5 +275,5 @@ DoubleList_destroy(DoubleList_T* p_list, free_data_FN free_data_fn)
 void
 DoubleList_free(DoubleList_T* p_list)
 {
-  DoubleList_destroy(p_list, NULL);
+  DoubleList_destroy(p_list, nullptr);
 }

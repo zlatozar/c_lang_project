@@ -1,5 +1,6 @@
 #include "data_structs/heap.h"
 
+#include "lang/assert.h"
 #include "lang/memory.h"
 #include "logger/log.h"
 
@@ -166,4 +167,25 @@ Heap_delete(Heap_T heap, size_t elm_idx, cmp_data_FN cmp_fn, Object_T* p_data_ou
   }
 
   return true;
+}
+
+void
+Heap_destroy(Heap_T* p_heap, free_data_FN free_data_fn)
+{
+  Require(p_heap);
+
+  if (free_data_fn != nullptr) {
+    for (size_t i = 0; i < (*p_heap)->nextelement_idx; i++) {
+      free_data_fn((*p_heap)->storage[i]);
+    }
+  }
+
+  FREE((*p_heap)->storage);
+  FREE(*p_heap);
+}
+
+void
+Heap_free(Heap_T* p_heap)
+{
+  Heap_destroy(p_heap, nullptr);
 }

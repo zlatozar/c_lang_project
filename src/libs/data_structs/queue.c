@@ -31,13 +31,13 @@ allocate_node_(Object_T data, node_t** pp_node_out)
   *pp_node_out = p_node;
 
   p_node->datapointer = data;
-  p_node->next = NULL;
+  p_node->next = nullptr;
 }
 
 static node_t*
 iterator_(node_t* p_node, const node_t* last_return)
 {
-  return (last_return == NULL) ? p_node : NEXT(last_return);
+  return (last_return == nullptr) ? p_node : NEXT(last_return);
 }
 
 static void
@@ -54,8 +54,8 @@ Queue_new(void)
   Queue_T queue;
   NEW(queue);
 
-  FRONT(queue) = NULL;
-  REAR(queue) = NULL;
+  FRONT(queue) = nullptr;
+  REAR(queue) = nullptr;
 
   return queue;
 }
@@ -64,7 +64,7 @@ bool
 Queue_is_empty(Queue_T queue)
 {
   Require(queue);
-  return FRONT(queue) == NULL;
+  return FRONT(queue) == nullptr;
 }
 
 void
@@ -96,7 +96,7 @@ Queue_remove(Queue_T queue, Object_T* p_data_out)
   *p_data_out = DATA(front_node);
 
   if (REAR(queue) == FRONT(queue)) {
-    REAR(queue) = FRONT(queue) = NULL;
+    REAR(queue) = FRONT(queue) = nullptr;
 
   } else {
     FRONT(queue) = NEXT(front_node);
@@ -110,9 +110,9 @@ size_t
 Queue_length(Queue_T queue)
 {
   size_t accum = 0;
-  const node_t* curr_node = NULL;
+  const node_t* curr_node = nullptr;
 
-  while ((curr_node = iterator_(FRONT(queue), curr_node)) != NULL)
+  while ((curr_node = iterator_(FRONT(queue), curr_node)) != nullptr)
   { ++accum; }
 
   return accum;
@@ -129,7 +129,7 @@ Queue_destroy(Queue_T queue, free_data_FN free_data_fn)
 
   Object_T stale;
   while (Queue_remove(queue, &stale)) {
-    if (free_data_fn == NULL) {
+    if (free_data_fn == nullptr) {
       FREE(stale);
 
     } else {
@@ -143,5 +143,5 @@ Queue_destroy(Queue_T queue, free_data_FN free_data_fn)
 void
 Queue_free(Queue_T queue)
 {
-  Queue_destroy(queue, NULL);
+  Queue_destroy(queue, nullptr);
 }

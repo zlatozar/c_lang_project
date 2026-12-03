@@ -12,7 +12,6 @@
 #include <stdint.h>       /* PTRDIFF_MAX                   */
 #include <stdlib.h>       /* malloc, calloc, realloc, free */
 #include "lang/assert.h"
-#include "lang/macros.h"
 
 /* Initialize GLOBAL. Could be thrown from anywhere. */
 const Except_T Memory_Failed = { "Memory allocation failed" };
@@ -25,8 +24,8 @@ Memory_alloc(size_t nbytes, const char* file, int line)
 
   void* ptr = malloc(nbytes);
 
-  if (ptr == NULL) {
-    if (file == NULL)
+  if (ptr == nullptr) {
+    if (file == nullptr)
     { THROW(Memory_Failed); }
     else
     { Except_throw(&Memory_Failed, file, line); }
@@ -43,8 +42,8 @@ Memory_calloc(size_t count, size_t nbytes, const char* file, int line)
 
   void* ptr = calloc(count, nbytes);
 
-  if (ptr == NULL) {
-    if (file == NULL)
+  if (ptr == nullptr) {
+    if (file == nullptr)
     { THROW(Memory_Failed); }
     else
     { Except_throw(&Memory_Failed, file, line); }
@@ -61,11 +60,11 @@ Memory_resize(void* ptr, size_t nbytes, const char* file, int line)
   void* tmp;
   tmp = realloc(ptr, nbytes);
 
-  if (tmp == NULL) {
+  if (tmp == nullptr) {
     free(ptr);
-    ptr = NULL;
+    ptr = nullptr;
 
-    if (file == NULL)
+    if (file == nullptr)
     { THROW(Memory_Failed); }
     else
     { Except_throw(&Memory_Failed, file, line); }
@@ -75,13 +74,10 @@ Memory_resize(void* ptr, size_t nbytes, const char* file, int line)
   return ptr;
 }
 
+/* `file` and `line` are used only in the dev version. */
 void
-Memory_free(void* ptr, const char* file, int line)
+Memory_free(void* ptr, [[maybe_unused]] const char* file, [[maybe_unused]] int line)
 {
-  /* Used only in the dev version */
-  UNUSED(file);
-  UNUSED(line);
-
   if (ptr) {
     free(ptr);
   }

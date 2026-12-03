@@ -19,7 +19,7 @@ except_backtrace_(void)
 
   char** names_str = backtrace_symbols(buffer, size);
 
-  if (names_str == NULL)
+  if (names_str == nullptr)
   { return; }
 
   /*
@@ -42,14 +42,14 @@ except_backtrace_(void)
 /* ______________________________________________________________________________ */
 
 /* Initialize exception stack before usage. */
-Except_Frame* Except_stack = NULL;
+Except_Frame* Except_stack = nullptr;
 
-_Noreturn void
+[[noreturn]] void
 Except_throw(const Except_T* e, const char* file, int line)
 {
   /* Not Require(e): a failed Require throws, and the thrower would call itself. */
-  if (e == NULL) {
-    fprintf(stderr, "NULL exception thrown at [%s: %d]. Aborting...\n", file, line);
+  if (e == nullptr) {
+    fprintf(stderr, "Null exception thrown at [%s: %d]. Aborting...\n", file, line);
     fflush(stderr);
     abort();
   }
@@ -57,7 +57,7 @@ Except_throw(const Except_T* e, const char* file, int line)
   /* Check if this exception is handled. */
   Except_Frame* p = Except_stack;
 
-  if (p == NULL) {
+  if (p == nullptr) {
     fprintf(stderr, "\n\nUncaught exception!");
 
     if (e->message)
@@ -72,7 +72,7 @@ Except_throw(const Except_T* e, const char* file, int line)
     except_backtrace_();
 #else
     fprintf(stderr, "Aborting...\n");
-#endif
+#endif  /* __linux__ && DEBUG */
     fflush(stderr);
 
     abort();

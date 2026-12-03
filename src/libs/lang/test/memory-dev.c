@@ -1,6 +1,5 @@
 #include "lang/memory.h"
 
-#include <stdbool.h>
 #include <stdint.h>
 #include <greatest.h>
 #include "lang/assert.h"
@@ -42,7 +41,7 @@ TEST alloc_wrapped_size(void)
 
   ASSERTm("A wrapped size must raise Precondition_Failed", raised);
   PASS();
-#endif
+#endif  /* NDEBUG */
 }
 
 TEST calloc_overflow(void)
@@ -63,7 +62,7 @@ TEST calloc_overflow(void)
 
   ASSERTm("An overflowed count * nbytes must raise Precondition_Failed", raised);
   PASS();
-#endif
+#endif  /* NDEBUG */
 }
 
 GREATEST_MAIN_DEFS();

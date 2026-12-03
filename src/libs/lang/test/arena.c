@@ -15,12 +15,12 @@ TEST alloc_returns_usable_memory(void)
 
   for (int i = 0; i < BLOCK_COUNT; i++) {
     char* block = Arena_alloc(arena, BLOCK_SIZE, __FILE__, __LINE__);
-    ASSERT(block != NULL);
+    ASSERT(block != nullptr);
     memset(block, 'x', BLOCK_SIZE);
   }
 
   Arena_dispose(&arena);
-  ASSERT_EQ(NULL, arena);
+  ASSERT_EQ(nullptr, arena);
   PASS();
 }
 
@@ -41,9 +41,9 @@ TEST arena_can_be_reused_after_free(void)
 {
   Arena_T arena = Arena_new();
 
-  ASSERT(Arena_alloc(arena, BLOCK_SIZE, __FILE__, __LINE__) != NULL);
+  ASSERT(Arena_alloc(arena, BLOCK_SIZE, __FILE__, __LINE__) != nullptr);
   Arena_free(arena);
-  ASSERT(Arena_alloc(arena, BLOCK_SIZE, __FILE__, __LINE__) != NULL);
+  ASSERT(Arena_alloc(arena, BLOCK_SIZE, __FILE__, __LINE__) != nullptr);
 
   Arena_dispose(&arena);
   PASS();

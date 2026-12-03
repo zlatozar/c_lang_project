@@ -52,6 +52,9 @@ TEST delete(void)
 
   Data_T deleted;
   CircList_delete(&circlist, (Object_T*) &deleted);
+
+  /* The last insert is the first node. */
+  ASSERT_EQ(3, deleted->value);
   FREE(deleted);
 
   ASSERT_EQ(2, CircList_length(circlist));

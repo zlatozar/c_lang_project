@@ -3,7 +3,7 @@
 ### Needed tools
 
 - git
-- a C17 compiler (GCC or Clang)
+- a C23 compiler (GCC 14+ or Clang 18+)
 - CMake 3.24+ and Ninja
 - [just](https://github.com/casey/just)
 - lex/yacc
