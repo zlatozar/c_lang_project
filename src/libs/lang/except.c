@@ -44,7 +44,7 @@ except_backtrace_(void)
 /* Initialize exception stack before usage. */
 Except_Frame* Except_stack = NULL;
 
-void
+_Noreturn void
 Except_throw(const Except_T* e, const char* file, int line)
 {
   /* Not Require(e): a failed Require throws, and the thrower would call itself. */

@@ -107,7 +107,7 @@ List_traverse(List_T list, bool (*apply_fn)(Object_T))
 }
 
 List_T
-List_iterator(List_T list, node_t* last_return)
+List_iterator(List_T list, const node_t* last_return)
 {
   return (last_return == NULL) ? list : NEXT(last_return);
 }

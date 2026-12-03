@@ -221,7 +221,7 @@ Matrix_get(Matrix_T* p_matrix, int row, int col, Object_T* p_value_out)
   rowprev = get_previous_row_(&colheader, row);
 
   if (ROW(rowprev) != row)
-    return false;
+  { return false; }
 
   *p_value_out = DATA(rowprev);
   return true;
@@ -242,15 +242,15 @@ Matrix_clear(Matrix_T* p_matrix, int row, int col)
 
   element = get_previous_row_(&colheader, row);
   if (ROW(element) != row)
-    return false;
+  { return false; }
 
   NEXTROW(PREVROW(element)) = NEXTROW(element);
   if (NEXTROW(element) != NULL)
-    PREVROW(NEXTROW(element)) = PREVROW(element);
+  { PREVROW(NEXTROW(element)) = PREVROW(element); }
 
   NEXTCOL(PREVCOL(element)) = NEXTCOL(element);
   if (NEXTCOL(element) != NULL)
-    PREVCOL(NEXTCOL(element)) = PREVCOL(element);
+  { PREVCOL(NEXTCOL(element)) = PREVCOL(element); }
 
   free_matrix_node_(&element);
 

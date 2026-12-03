@@ -49,5 +49,7 @@
 # Exclude if needed
 --exclude="test"
 --exclude="src/libs/lang/include/lang/except.h"
+# Third-party code (Marc Feeley), kept as published
+--exclude="src/bin/paradigms/tiny_c/tinyc.c"
 
 --ignore-exclude-errors

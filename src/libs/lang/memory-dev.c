@@ -66,7 +66,7 @@ find_(const void* ptr)
 }
 
 static Descriptor_T
-dalloc_(void* ptr, size_t size, const char* file, int line)
+dalloc_(const void* ptr, size_t size, const char* file, int line)
 {
   Require(ptr);
 
@@ -199,8 +199,9 @@ Memory_resize(void* ptr, size_t nbytes, const char* file, int line)
   return newptr;
 }
 
+/* Like free(), it takes a non-const pointer: the caller gives up the block. */
 void
-Memory_free(void* ptr, const char* file, int line)
+Memory_free(void* ptr, const char* file, int line) /* cppcheck-suppress constParameterPointer */
 {
   if (ptr) {
     Descriptor_T desc = NULL;

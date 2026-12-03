@@ -1,7 +1,7 @@
 // --suppressions-list="<path to this list>"
 
-// cppcheck is really bad at finding standard/project include headers
-missingInclude
+// The compile database gives project include paths; system headers stay unparsed
+missingIncludeSystem
 
 // There is some functions that are expect to
 // be used in lates stage of the project.
@@ -9,3 +9,6 @@ unusedFunction
 
 // Used in aligning
 unusedStructMember
+
+// Summary line printed on every run
+checkersReport

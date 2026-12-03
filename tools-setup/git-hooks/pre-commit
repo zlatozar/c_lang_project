@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Blocks a commit when a staged C file is not formatted or cppcheck finds a problem.
+# Enable with `just hooks`; skip once with `git commit --no-verify`.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+for tool in astyle cppcheck cmake just; do
+  if ! command -v "$tool" > /dev/null; then
+    echo "pre-commit: '$tool' is not installed (see Readme.md), or commit with --no-verify." >&2
+    exit 1
+  fi
+done
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR -- \
+  'src/libs/*.c' 'src/libs/*.h' 'src/bin/*.c' 'src/bin/*.h')
+
+if [[ -z "$staged" ]]; then
+  exit 0
+fi
+
+# Check the staged content, not the working tree, so a partly staged file is judged as committed.
+# The skipped paths mirror the --exclude lines in tools-setup/astylerc.
+unformatted=()
+while IFS= read -r file; do
+  case "$file" in
+    */test/* | src/libs/lang/include/lang/except.h | src/bin/paradigms/tiny_c/tinyc.c) continue ;;
+  esac
+  if ! git show ":$file" | astyle --options=tools-setup/astylerc | cmp -s - <(git show ":$file"); then
+    unformatted+=("$file")
+  fi
+done <<< "$staged"
+
+if (( ${#unformatted[@]} > 0 )); then
+  echo "pre-commit: these files are not formatted:" >&2
+  printf '  %s\n' "${unformatted[@]}" >&2
+  echo "Run 'just format', review, and stage the result." >&2
+  exit 1
+fi
+
+# cppcheck reads the working tree, which matches the staged files unless they are partly staged.
+just cppcheck

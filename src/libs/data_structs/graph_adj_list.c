@@ -176,7 +176,7 @@ Graph_size(Graph_T graph, size_t* p_vertex_cnt_out, size_t* p_edge_cnt_out)
 
 edge_t*
 Graph_edge_iterator(Graph_T graph, vertex vertex_number,
-                    edge_t* p_last_return)
+                    const edge_t* p_last_return)
 {
   Require(vertex_number < graph->number_of_vertices);
 

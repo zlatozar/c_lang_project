@@ -113,7 +113,7 @@ Atom_length(const char* str)
 {
   Require(str);
 
-  struct atom* p;
+  const struct atom* p;
 
   for (size_t i = 0; i < ARRAY_SIZE(buckets); i++)
     for (p = buckets[i]; p; p = p->link)

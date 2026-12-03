@@ -7,8 +7,7 @@
 - CMake 3.24+ and Ninja
 - [just](https://github.com/casey/just)
 - lex/yacc
-- cppcheck
-- astyle _(manual build)_
+- cppcheck and astyle (`brew install cppcheck astyle` on macOS)
 - fortune
 
 ### Build
@@ -20,6 +19,9 @@ $ just build               # debug preset; links compile_commands.json to the ro
 $ just test                # all tests; `just test lang`, or `just test` inside src/libs/lang, runs one library
 $ just asan                # debug build with AddressSanitizer, UBSan and plain malloc
 $ just release             # optimized build without DEBUG
+$ just format              # reformat the sources with astyle
+$ just cppcheck            # static analysis; fails on any finding
+$ just hooks               # once per clone: format and cppcheck before a commit, tests before a push
 $ just --list
 ```
 

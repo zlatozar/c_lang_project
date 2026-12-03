@@ -89,9 +89,8 @@ TEST find_key(void)
   List_append(&list, Test_elm(3));
   List_append(&list, Test_elm(42));
 
-  /* Use malloc/free and NEW etc/FREE consistently. */
-
-  Data_T key = malloc(sizeof(data_t));
+  Data_T key;
+  NEW(key);
   key->value = 42;
 
   /* Contains found node. */
@@ -103,7 +102,7 @@ TEST find_key(void)
   ASSERT(match_node_data->value == 42);
 
   List_destroy(&list, free_elm_fn);
-  free(key);
+  FREE(key);
 
   PASS();
 }
@@ -112,7 +111,8 @@ TEST find_key_empty(void)
 {
   List_T list = List_new();
 
-  Data_T key = malloc(sizeof(data_t));
+  Data_T key;
+  NEW(key);
   key->value = 42;
 
   node_t* match_node = NULL;
@@ -120,7 +120,7 @@ TEST find_key_empty(void)
   ASSERT_FALSE(List_find_key(list, equal_fn, (Object_T)key, &match_node));
   ASSERT_EQ(NULL, match_node);
 
-  free(key);
+  FREE(key);
 
   PASS();
 }

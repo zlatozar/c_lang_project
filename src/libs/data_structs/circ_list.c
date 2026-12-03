@@ -137,7 +137,7 @@ CircList_nth(CircList_T circlist, int idx)
 }
 
 node_t*
-CircList_iterator(CircList_T circlist, node_t* last_return)
+CircList_iterator(CircList_T circlist, const node_t* last_return)
 {
   if (last_return == NULL) {
     return (circlist) ? NEXT(circlist) : NULL;
@@ -151,7 +151,7 @@ size_t
 CircList_length(CircList_T circlist)
 {
   size_t accum = 0;
-  node_t* curr_node = NULL;
+  const node_t* curr_node = NULL;
 
   while ((curr_node = CircList_iterator(circlist, curr_node)) != NULL)
   { ++accum; }

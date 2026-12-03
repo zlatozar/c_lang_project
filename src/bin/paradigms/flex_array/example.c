@@ -28,7 +28,7 @@ Int_array_new(size_t size)
    * explicitly include an appropriate size for the flexible array member when
    * allocating storage.
    */
-  Int_TA new_arr = malloc(sizeof(new_arr) + sizeof(int) * size);
+  Int_TA new_arr = malloc(sizeof(*new_arr) + sizeof(int) * size);
 
   if (new_arr == NULL) {
     return NULL;

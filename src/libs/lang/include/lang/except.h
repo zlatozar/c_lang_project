@@ -47,7 +47,7 @@ extern const Except_T Invariant_Failed;
  * It is a run-time error if exception is `NULL`.
  * Uncaught exceptions cause program termination.
  */
-void Except_throw(const Except_T* e, const char* file, int line);
+_Noreturn void Except_throw(const Except_T* e, const char* file, int line);
 
 #define THROW(e) Except_throw(&(e), __FILE__, __LINE__)
 

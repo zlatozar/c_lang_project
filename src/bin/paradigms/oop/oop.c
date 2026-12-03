@@ -41,14 +41,23 @@ int
 main(void)
 {
   Cat* cat = malloc(sizeof(Cat));
-  cat->vtable = &cat_methods;
-
   Dog* dog = malloc(sizeof(Dog));
+
+  if (cat == NULL || dog == NULL) {
+    free(cat);
+    free(dog);
+    return EXIT_FAILURE;
+  }
+
+  cat->vtable = &cat_methods;
   dog->vtable = &dog_methods;
 
   /* Cat and Dog start with a vtable pointer, so they can pass as an animal. */
   make_it_say((struct interface_animal*)cat); /* Meow! */
   make_it_say((struct interface_animal*)dog); /* Bark! */
 
-  return 0;
+  free(cat);
+  free(dog);
+
+  return EXIT_SUCCESS;
 }

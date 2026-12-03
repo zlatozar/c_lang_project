@@ -35,7 +35,7 @@ allocate_node_(Object_T data, node_t** pp_node_out)
 }
 
 static node_t*
-iterator_(node_t* p_node, node_t* last_return)
+iterator_(node_t* p_node, const node_t* last_return)
 {
   return (last_return == NULL) ? p_node : NEXT(last_return);
 }
@@ -110,7 +110,7 @@ size_t
 Queue_length(Queue_T queue)
 {
   size_t accum = 0;
-  node_t* curr_node = NULL;
+  const node_t* curr_node = NULL;
 
   while ((curr_node = iterator_(FRONT(queue), curr_node)) != NULL)
   { ++accum; }
@@ -138,7 +138,6 @@ Queue_destroy(Queue_T queue, free_data_FN free_data_fn)
   }
 
   FREE(queue);
-  queue = NULL;
 }
 
 void

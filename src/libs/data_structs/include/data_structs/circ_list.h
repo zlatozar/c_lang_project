@@ -59,7 +59,7 @@ extern node_t* CircList_nth(CircList_T circlist, int idx);
  * value that was returned last. Note that if `lastreturn` is NULL, start
  * at the beginning of the given list.
  */
-extern node_t* CircList_iterator(CircList_T circlist, node_t* last_return);
+extern node_t* CircList_iterator(CircList_T circlist, const node_t* last_return);
 
 /**
  * @brief    Number of list elements.

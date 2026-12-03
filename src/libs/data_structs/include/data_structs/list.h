@@ -58,7 +58,7 @@ extern bool List_traverse(List_T list, bool (*apply_fn)(Object_T));
  * value that was returned last. Note that if `lastreturn` is NULL, start
  * at the beginning of the given list.
  */
-extern List_T List_iterator(List_T list, node_t* last_return);
+extern List_T List_iterator(List_T list, const node_t* last_return);
 
 /**
  * @brief    Number of list elements.

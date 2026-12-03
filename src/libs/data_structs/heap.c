@@ -151,7 +151,7 @@ bool
 Heap_delete(Heap_T heap, size_t elm_idx, cmp_data_FN cmp_fn, Object_T* p_data_out)
 {
   if (elm_idx >= heap->nextelement_idx) {
-    Log_error("Given elm_idx=%zd is out of heap scope.", elm_idx);
+    Log_error("Given elm_idx=%zu is out of heap scope.", elm_idx);
     return false;
   }
 

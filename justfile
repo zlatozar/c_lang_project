@@ -33,11 +33,20 @@ asan:
 run: build
     build/debug/src/bin/c-lang-project
 
+# Reformat the sources with astyle (tools-setup/astylerc)
 format:
     astyle --recursive "src/libs/*.c,*.h" "src/bin/*.c,*.h" --verbose --options=tools-setup/astylerc
 
+# Static analysis with the compiler flags from compile_commands.json
 cppcheck:
-    cppcheck --language=c --std=c17 --enable=all --quiet --suppressions-list=tools-setup/cppcheck.supp src/libs src/bin --error-exitcode=1
+    @cmake --preset debug > /dev/null
+    cppcheck --project=build/debug/compile_commands.json --enable=all --check-level=exhaustive \
+        --inline-suppr --quiet --suppressions-list=tools-setup/cppcheck.supp \
+        -i src/ext-libs -i src/bin/paradigms/tiny_c --error-exitcode=1
+
+# Use the project's git hooks: format and cppcheck on commit, tests on push
+hooks:
+    git config core.hooksPath tools-setup/git-hooks
 
 # API documentation in Docs/api/html (needs Doxygen)
 docs: build
@@ -52,5 +61,6 @@ submodules-upgrade:
     git submodule update --init --recursive --remote
     git submodule status
 
+# Remove all build output
 clean:
     rm -rf build compile_commands.json

@@ -78,7 +78,6 @@ LStack_destroy(LStack_T stack, free_data_FN free_data_fn)
   }
 
   FREE(stack);
-  stack = NULL;
 }
 
 void

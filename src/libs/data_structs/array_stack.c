@@ -116,7 +116,6 @@ Stack_destroy(Stack_T stack, free_data_FN free_data_fn)
   FREE(stack->storage);
 
   FREE(stack);
-  stack = NULL;
 }
 
 void
