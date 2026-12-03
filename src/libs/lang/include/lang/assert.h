@@ -5,7 +5,7 @@
 #if !defined(LANG_ASSERT_H)
 #define LANG_ASSERT_H
 
-#include "except.h"
+#include "lang/except.h"
 
 #if defined(NDEBUG)
 

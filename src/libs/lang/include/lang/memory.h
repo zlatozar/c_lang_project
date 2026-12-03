@@ -25,7 +25,7 @@
 #define LANG_MEM_H
 
 #include <stddef.h> /* size_t */
-#include "except.h"
+#include "lang/except.h"
 
 /* GLOBAL declaration */
 extern const Except_T Memory_Failed;

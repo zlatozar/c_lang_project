@@ -1,5 +1,6 @@
 #include "lang/arena.h"
 
+#include <stddef.h>      /* ptrdiff_t    */
 #include <stdint.h>      /* PTRDIFF_MAX  */
 #include <stdlib.h>      /* malloc, free */
 #include <string.h>      /* memset       */
@@ -32,7 +33,7 @@ union align {
 };
 
 union header {
-  struct arean* b;
+  struct arena b;
   union align a;
 };
 
@@ -67,9 +68,9 @@ Arena_alloc(Arena_T arena, size_t nbytes, const char* file, int line)
             (sizeof (union align))) * (sizeof (union align));
 
   /* Current initial state. */
-  long space_left = arena->limit - arena->avail;
+  ptrdiff_t space_left = arena->limit - arena->avail;
 
-  while (space_left > 0 && nbytes > (unsigned long)space_left) {
+  while (nbytes > (size_t)space_left) {
     Arena_T ptr;
     char* limit;
 

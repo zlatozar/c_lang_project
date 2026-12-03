@@ -61,7 +61,11 @@ List_delete_node(List_T* p_list, node_t* p_node)
       iter_node = NEXT(iter_node);
     }
 
+    /* `p_node` is not in the list. */
     Ensure(iter_node);
+    if (iter_node == NULL) {
+      return;
+    }
 
     NEXT(iter_node) = NEXT(p_node);
   }

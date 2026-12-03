@@ -3,7 +3,8 @@
 #include <stdlib.h>      /* abort                        */
 #include <stdio.h>       /* fprintf, stderr, fflush      */
 #include <execinfo.h>    /* backtrace, backtrace_symbols */
-#include "lang/assert.h"
+
+#if defined(__linux__) && defined(DEBUG)
 
 #define STACK_BUFF 64
 
@@ -36,6 +37,8 @@ except_backtrace_(void)
   free(names_str);
 }
 
+#endif  /* __linux__ && DEBUG */
+
 /* ______________________________________________________________________________ */
 
 /* Initialize exception stack before usage. */
@@ -44,7 +47,12 @@ Except_Frame* Except_stack = NULL;
 void
 Except_throw(const Except_T* e, const char* file, int line)
 {
-  Require(e);
+  /* Not Require(e): a failed Require throws, and the thrower would call itself. */
+  if (e == NULL) {
+    fprintf(stderr, "NULL exception thrown at [%s: %d]. Aborting...\n", file, line);
+    fflush(stderr);
+    abort();
+  }
 
   /* Check if this exception is handled. */
   Except_Frame* p = Except_stack;

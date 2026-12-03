@@ -2,8 +2,6 @@
 
 #include "lang/memory.h"
 #include "lang/assert.h"
-#include "lang/except.h"
-#include "logger/log.h"
 
 struct matrix_node {
   int row, column;
@@ -156,7 +154,7 @@ find_row_head_(oper_type_et header_oper, Matrix_T* p_matrix, int row, mnode_t** 
 /* ______________________________________________________________________________ */
 
 Matrix_T
-Matrix_new()
+Matrix_new(void)
 {
   Matrix_T new_matrix;
   allocate_matrix_node_(-1, -1, NULL, &new_matrix);
@@ -174,30 +172,19 @@ Matrix_put(Matrix_T* p_matrix, int row, int col, Object_T value)
   Matrix_T colprev, rowprev;
   Matrix_T newnode;
 
-  allocate_matrix_node_(row, col, value, &newnode);
+  find_col_head_(CREATE_HEADER, p_matrix, col, &colheader);
+  find_row_head_(CREATE_HEADER, p_matrix, row, &rowheader);
 
-  // *INDENT-OFF*
-  TRY
-    find_col_head_(CREATE_HEADER, p_matrix, col, &colheader);
-    find_row_head_(CREATE_HEADER, p_matrix, row, &rowheader);
-
-  CATCH(Memory_Failed)
-    Log_error("Memory allocation failed. Can't put matrix node.");
-    free_matrix_node_(&newnode);
-    RETHROW;
-
-  END_TRY;
-  // *INDENT-ON*
-
-  /*Insert in column list. */
+  /* Insert in column list. */
   colprev = get_previous_column_(&rowheader, col);
 
   if (COL(colprev) == col) {
-     DATA(colprev) = value;
-     free_matrix_node_(&newnode);
-
-     return;
+    DATA(colprev) = value;
+    return;
   }
+
+  /* Allocate last, so that a failure above has nothing to free. */
+  allocate_matrix_node_(row, col, value, &newnode);
 
   NEXTCOL(newnode) = NEXTCOL(colprev);
   if (NEXTCOL(newnode) != NULL) {
@@ -258,7 +245,7 @@ Matrix_clear(Matrix_T* p_matrix, int row, int col)
     return false;
 
   NEXTROW(PREVROW(element)) = NEXTROW(element);
-  if (NEXTROW(element) == NULL)
+  if (NEXTROW(element) != NULL)
     PREVROW(NEXTROW(element)) = PREVROW(element);
 
   NEXTCOL(PREVCOL(element)) = NEXTCOL(element);

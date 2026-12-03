@@ -11,7 +11,7 @@ struct impl_one {
 typedef struct impl_one* ImplOne_T;
 
 void*
-ImplOne_new()
+ImplOne_new(void)
 {
   ImplOne_T impl;
   NEW(impl);

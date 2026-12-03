@@ -9,7 +9,7 @@
 #define LANG_ARENA_H
 
 #include <stddef.h> /* size_t */
-#include "except.h"
+#include "lang/except.h"
 
 typedef struct arena* Arena_T;
 

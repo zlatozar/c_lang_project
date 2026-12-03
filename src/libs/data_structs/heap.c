@@ -99,7 +99,7 @@ siftdown_(Heap_T heap, size_t parent_idx, cmp_data_FN cmp_fn)
 /* ______________________________________________________________________________ */
 
 Heap_T
-Heap_new()
+Heap_new(void)
 {
   Heap_T heap;
   NEW(heap);

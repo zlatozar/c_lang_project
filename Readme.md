@@ -3,37 +3,33 @@
 ### Needed tools
 
 - git
-- gcc
-- autotools (automake and autoconf)
-- libtool
-- make
+- a C17 compiler (GCC or Clang)
+- CMake 3.21+ and Ninja
+- [just](https://github.com/casey/just)
 - lex/yacc
-- valgrind
 - cppcheck
 - astyle _(manual build)_
 - fortune
 
 ### Build
 
-Require `autotools` and `libtools`.
 ```text
-$ sudo dnf install autoconf automake libtool
+$ just submodules     # fetch greatest and doxygen-awesome-css
+$ just build          # debug preset; links compile_commands.json to the root
+$ just test           # all tests; `just test lang`, or `just test` inside src/libs/lang, runs one library
+$ just asan           # debug build with AddressSanitizer and UBSan
+$ just release        # optimized build without DEBUG
+$ just --list
 ```
 
-```text
-$ ./bootstrap.sh
-$ make
-$ make check cppcheck
-$ make help
-```
-Optional you can use `bear` to make [compilation database](https://sarcasm.github.io/notes/dev/compilation-database.html).
-`bear` will create the `compile_commands.json`.
+Each recipe calls a preset from `CMakePresets.json`, so plain CMake works too:
 
 ```text
-# From project root
-$ make clean
-$ bear -- make
+$ cmake --preset debug && cmake --build --preset debug && ctest --preset debug
 ```
+
+CMake writes the [compilation database](https://sarcasm.github.io/notes/dev/compilation-database.html)
+to `build/<preset>/compile_commands.json`.
 
 ### Dependencies
 
@@ -47,7 +43,6 @@ $ bear -- make
 
 ### Tools
 
-1. [Doxygen](https://www.doxygen.nl/index.html) <br/>
-2. [Valgrind](https://valgrind.org/)            <br/>
-3. Cppcheck _(use linux package)_               <br/>
-4. [AStyle](http://astyle.sourceforge.net/)
+1. [Doxygen](https://www.doxygen.nl/index.html), with the [doxygen-awesome-css](https://github.com/jothepro/doxygen-awesome-css) theme <br/>
+2. Cppcheck _(use linux package)_               <br/>
+3. [AStyle](http://astyle.sourceforge.net/)
