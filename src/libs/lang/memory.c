@@ -1,11 +1,11 @@
 /**
- * @file     memory-dev.c
- * @brief    Production version.
+ * @file     memory.c
+ * @brief    Plain malloc and free, used in release and sanitizer builds.
  *
  * Nothing special just good practices and an exception
  * `Memory_Failed` is thrown if problem occurs.
  */
-#if defined(NDEBUG)
+#if defined(NDEBUG) || defined(MEMORY_USE_MALLOC)
 
 #include "lang/memory.h"
 
@@ -89,4 +89,4 @@ Memory_free(void* ptr, const char* file, int line)
 
 #else
 typedef int ISO_C_forbids_an_empty_translation_unit;
-#endif  /* NDEBUG */
+#endif  /* NDEBUG || MEMORY_USE_MALLOC */

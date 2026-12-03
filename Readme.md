@@ -18,7 +18,7 @@ $ just submodules          # fetch greatest and doxygen-awesome-css at the pinne
 $ just submodules-upgrade  # move them to the newest upstream commit, then commit the change
 $ just build               # debug preset; links compile_commands.json to the root
 $ just test                # all tests; `just test lang`, or `just test` inside src/libs/lang, runs one library
-$ just asan                # debug build with AddressSanitizer and UBSan
+$ just asan                # debug build with AddressSanitizer, UBSan and plain malloc
 $ just release             # optimized build without DEBUG
 $ just --list
 ```

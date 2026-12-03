@@ -1,4 +1,5 @@
-# memory.c is compiled with NDEBUG, memory-dev.c without it; each file checks itself.
+# memory.c is compiled with NDEBUG or MEMORY_USE_MALLOC, memory-dev.c otherwise;
+# each file checks itself.
 add_library(lang STATIC
   assert.c
   except.c
@@ -15,6 +16,11 @@ target_sources(lang PUBLIC FILE_SET HEADERS BASE_DIRS include FILES
   include/lang/macros.h
   include/lang/memory.h)
 target_link_libraries(lang PRIVATE project_warnings project_options)
+
+# memory-dev.c cuts blocks from large chunks, so ASan cannot see where a block ends.
+if(ENABLE_SANITIZERS)
+  target_compile_definitions(lang PRIVATE MEMORY_USE_MALLOC)
+endif()
 
 add_module_tests(lang
   except_h except

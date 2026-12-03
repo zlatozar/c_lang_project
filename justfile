@@ -1,6 +1,8 @@
 # Every recipe calls a CMake preset (see CMakePresets.json).
 
-default: build
+# List the recipes
+default:
+    @just --list
 
 # Configure and build the debug preset; link compile_commands.json for editors
 build:
@@ -21,7 +23,7 @@ release:
     cmake --build --preset release
     ctest --preset release
 
-# Debug build with AddressSanitizer and UndefinedBehaviorSanitizer, then the tests
+# Debug build with plain malloc, AddressSanitizer and UndefinedBehaviorSanitizer, then the tests
 asan:
     cmake --preset asan
     cmake --build --preset asan

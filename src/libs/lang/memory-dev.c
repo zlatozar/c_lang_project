@@ -5,7 +5,7 @@
  * Memory allocated through NEW etc. should be freed using FREE macro
  * otherwise strange error message will be raised.
  */
-#if !defined(NDEBUG)
+#if !defined(NDEBUG) && !defined(MEMORY_USE_MALLOC)
 
 #include "lang/memory.h"
 
@@ -220,4 +220,4 @@ Memory_free(void* ptr, const char* file, int line)
 
 #else
 typedef int ISO_C_forbids_an_empty_translation_unit;
-#endif  /* NDEBUG */
+#endif  /* !NDEBUG && !MEMORY_USE_MALLOC */

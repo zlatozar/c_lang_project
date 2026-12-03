@@ -22,7 +22,7 @@
     },
     {
       "name": "asan",
-      "displayName": "Debug with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "displayName": "Debug with AddressSanitizer, UndefinedBehaviorSanitizer and plain malloc",
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
