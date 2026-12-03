@@ -4,7 +4,7 @@
 
 - git
 - a C17 compiler (GCC or Clang)
-- CMake 3.21+ and Ninja
+- CMake 3.24+ and Ninja
 - [just](https://github.com/casey/just)
 - lex/yacc
 - cppcheck
@@ -14,11 +14,12 @@
 ### Build
 
 ```text
-$ just submodules     # fetch greatest and doxygen-awesome-css
-$ just build          # debug preset; links compile_commands.json to the root
-$ just test           # all tests; `just test lang`, or `just test` inside src/libs/lang, runs one library
-$ just asan           # debug build with AddressSanitizer and UBSan
-$ just release        # optimized build without DEBUG
+$ just submodules          # fetch greatest and doxygen-awesome-css at the pinned versions
+$ just submodules-upgrade  # move them to the newest upstream commit, then commit the change
+$ just build               # debug preset; links compile_commands.json to the root
+$ just test                # all tests; `just test lang`, or `just test` inside src/libs/lang, runs one library
+$ just asan                # debug build with AddressSanitizer and UBSan
+$ just release             # optimized build without DEBUG
 $ just --list
 ```
 

@@ -19,7 +19,7 @@ useful. A couple of advantages of using submodules:
     Useful if you have multiple repositories that share the same
     components. With this approach you can easily update those
     components in all the repositories that added them as a submodule.
-    This is a lot more convienient than copy-pasting the code into the
+    This is a lot more convenient than copy-pasting the code into the
     repositories.
 
 

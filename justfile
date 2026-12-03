@@ -31,10 +31,6 @@ asan:
 run: build
     build/debug/src/bin/c-lang-project
 
-# Compile every public header by itself
-headers:
-    tools-setup/check_headers.sh
-
 format:
     astyle --recursive "src/libs/*.c,*.h" "src/bin/*.c,*.h" --verbose --options=tools-setup/astylerc
 
@@ -45,8 +41,14 @@ cppcheck:
 docs: build
     cmake --build --preset debug --target docs
 
+# Fetch greatest and doxygen-awesome-css at the commits this repo records
 submodules:
     git submodule update --init --recursive
+
+# Move submodules to the newest upstream commit; review, then commit the new pointers
+submodules-upgrade:
+    git submodule update --init --recursive --remote
+    git submodule status
 
 clean:
     rm -rf build compile_commands.json

@@ -6,7 +6,14 @@ add_library(lang STATIC
   memory-dev.c
   atom.c
   arena.c)
-target_include_directories(lang PUBLIC include)
+target_sources(lang PUBLIC FILE_SET HEADERS BASE_DIRS include FILES
+  include/lang/arena.h
+  include/lang/assert.h
+  include/lang/atom.h
+  include/lang/except.h
+  include/lang/extend.h
+  include/lang/macros.h
+  include/lang/memory.h)
 target_link_libraries(lang PRIVATE project_warnings project_options)
 
 add_module_tests(lang

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.24)
 
 project(c_lang_project
   VERSION 0.3.0
@@ -26,6 +26,11 @@ target_compile_options(project_warnings INTERFACE
   $<$<C_COMPILER_ID:GNU>:-Wduplicated-cond -Wduplicated-branches -Wlogical-op
                          -Wjump-misses-init -Wcast-align>
   $<$<C_COMPILER_ID:Clang,AppleClang>:-Wreserved-identifier>)
+
+# Compile every public header by itself, in every build, as a client would include it.
+set(CMAKE_VERIFY_INTERFACE_HEADER_SETS ON)
+add_custom_target(check_headers ALL)
+add_dependencies(check_headers all_verify_interface_header_sets)
 
 add_library(project_options INTERFACE)
 target_compile_definitions(project_options INTERFACE $<$<CONFIG:Debug>:DEBUG>)

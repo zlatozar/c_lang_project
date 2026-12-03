@@ -1,3 +1,3 @@
-Main page of doxygen generated documentation.
+Main page of Doxygen generated documentation.
 
 # Add your project description here
